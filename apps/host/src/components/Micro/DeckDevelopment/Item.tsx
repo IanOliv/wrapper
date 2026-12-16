@@ -28,7 +28,7 @@ function Item() {
   const [copied, setCopied] = useState(false);
 
   const theme = useTheme();
-  const isCompact = useMediaQuery(theme.breakpoints.down('md'));
+  const isCompact = useMediaQuery(theme.breakpoints.down(900));
 
   const stageRef = useRef<HTMLDivElement>(null);
   const playheadRef = useRef(state.doc.playhead);

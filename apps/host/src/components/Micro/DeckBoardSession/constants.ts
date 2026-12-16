@@ -10,6 +10,8 @@ const ENEMY_ROWS = 2;
 
 /** Widget breakpoint, measured against the component's own box, not the viewport. */
 const NARROW = 1100;
+/** Root padding under NARROW — the board's fit-to-width math uses the same number. */
+const NARROW_PAD = 12;
 
 const TEXTS = [
   'Alveja um inimigo. Dobra o dano se ele já estiver ferido.',
@@ -64,6 +66,7 @@ export {
   INITIAL_FOES,
   NAMES,
   NARROW,
+  NARROW_PAD,
   PULSE_MS,
   ROWS,
   TEXTS,

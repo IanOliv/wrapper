@@ -1,116 +1,69 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import { Padding, Scale } from '@mui/icons-material';
-import { display, margin, styled, width } from '@mui/system';
+import Box from '@mui/material/Box';
+// `styled` from @mui/material/styles (not @mui/system) so `theme.shell` is typed
+import { styled } from '@mui/material/styles';
 
-export interface DeckCardProps {
-  left?: number | string;
-  top?: number | string;
-  isShadowEnabled?: boolean;
-  scale?: number;
-  duration: number | 0;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  keyframes?: any;
-  transform?: string;
-  transition?: string;
-  animation?: string;
-  animationDuration?: string | '0';
-  animationEasingFunction?: string | 'ease-out' | 'ease-in' | 'ease-in-out' | 'linear';
-  animationDelay?: string;
-  animationIterationCount?: string | 'infinite';
-  animationDirection?: string | 'normal';
-  animationFillMode?: string | 'normal';
-  animationPlayState?: string | 'running';
-  animationName?: string;
-
-  isSelected?: boolean;
-  isFlipped?: boolean;
-}
-
-interface CardProps {
-  isFlipped?: boolean;
-}
-
-export const DeckContainer = styled('div')(() => ({
+/** Main area | side column. Below 768px the column drops under the main area. */
+export const Columns = styled(Box)(({ theme }) => ({
+  display: 'grid',
+  gridTemplateColumns: 'minmax(0, 1fr) 296px',
+  gridTemplateRows: 'minmax(0, 1fr) minmax(0, 1fr)',
+  gridTemplateAreas: `
+    "main list"
+    "main aside"
+  `,
+  gap: theme.spacing(3),
   height: '100%',
-  width: '100%',
-  position: 'relative',
-  display: 'flex',
-  flexDirection: 'row',
+  minHeight: 480,
+  maxWidth: theme.shell.layout.contentMax,
+  marginInline: 'auto',
+  [theme.breakpoints.down('md')]: {
+    gridTemplateColumns: 'minmax(0, 1fr)',
+    gridTemplateRows: '280px auto 200px',
+    gridTemplateAreas: `
+      "main"
+      "list"
+      "aside"
+    `,
+    gap: theme.spacing(2),
+    height: 'auto',
+  },
 }));
 
-export const Area = styled('div')(() => ({
-  height: '85%',
-  width: '70%',
-  // position: 'absolute',
-  // top: 0,
-  margin: '3% 3% 0 3%',
-  // 'margin-top': '1%',
-
-  background: '#356D55',
-  borderRadius: 17,
-  overflow: 'hidden',
-}));
-
-export const AreaW = styled('div')(() => ({
-  height: '100%',
-  width: '100%',
-  // position: 'absolute',
-  // top: 0,
-  // margin: '3% 3% 0 3%',
-  // margin:'5%',
-  // marginBottom:'8%',
-  // 'margin-top': '1%',
-
-  background: '#9A9D55',
-  borderRadius: 17,
-  overflow: 'hidden',
-}));
-
-export const ColumnContainer = styled('div')(() => ({
-  height: '85%',
-  width: '22%',
-  // margin: '3% 3% 0 0',
-  marginTop: '3%',
-  position: 'relative',
+/** Elevation 1: level-1 surface, a hairline, the 8px radius. */
+export const Surface = styled(Box)(({ theme }) => ({
   display: 'flex',
   flexDirection: 'column',
+  minHeight: 0,
+  overflow: 'hidden',
+  borderRadius: theme.shape.borderRadius,
+  backgroundColor: theme.shell.surface.level1,
+  boxShadow: theme.shell.ring[1],
 }));
 
-export const List = styled('ul')(() => ({
-  listStyleType: 'none',
-  padding: 0,
-  margin: 0,
-  height: '100%',
-  overflowY: 'auto',
-  borderRadius: '8px',
-  boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
-  scrollBehavior: 'smooth',
-  fontFamily: 'Helvetica, Arial, sans-serif',
-  '&::-webkit-scrollbar': {
-    width: '8px',
-    display: 'none',
-  },
-}));
-export const VerticalList = styled('ul')(() => ({
-  listStyleType: 'none',
-  padding: 0,
-  margin: 0,
-  height: '100%',
-  overflowY: 'auto',
-  borderRadius: '8px',
-  boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
-  scrollBehavior: 'smooth',
-  fontFamily: 'Helvetica, Arial, sans-serif',
-  '&::-webkit-scrollbar': {
-    width: '8px',
-    display: 'none',
-  },
+export const SurfaceHeader = styled(Box)(({ theme }) => ({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: theme.spacing(1),
+  padding: '12px 16px',
+  borderBottom: `1px solid ${theme.shell.border.subtle}`,
+  fontSize: 13,
+  fontWeight: 500,
 }));
 
-export const ListItem = styled('li')(() => ({
-  padding: '10px',
-  borderBottom: '1px solid #ddd',
-  '&:last-child': {
-    borderBottom: 'none',
+/** Rows separated by hairlines; the list scrolls inside its own column. */
+export const Rows = styled('ul')(({ theme }) => ({
+  listStyle: 'none',
+  margin: 0,
+  padding: 0,
+  overflowY: 'auto',
+  '& > li': {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: '12px 16px',
+    fontSize: 13,
+    borderBottom: `1px solid ${theme.shell.border.subtle}`,
   },
+  '& > li:last-child': { borderBottom: 'none' },
 }));

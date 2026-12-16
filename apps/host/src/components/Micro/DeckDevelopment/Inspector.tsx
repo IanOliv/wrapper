@@ -99,7 +99,7 @@ function Inspector({ state, dispatch, animation, onAnimation }: InspectorProps) 
       sx={(theme) => ({
         gridArea: 'inspector',
         borderLeft: `1px solid ${theme.shell.border.subtle}`,
-        [theme.breakpoints.down('md')]: {
+        [theme.breakpoints.down(900)]: {
           borderLeft: 'none',
           borderTop: `1px solid ${theme.shell.border.subtle}`,
           borderRadius: `${theme.shape.borderRadius * 1.75}px ${

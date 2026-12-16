@@ -113,6 +113,7 @@ const routes: Routes = {
     group: NavGroup.Account,
     description: 'One shell. Every module.',
     aliases: ['login', 'log in', 'sign on', 'auth'],
+    chromeless: true,
   },
   // Register is a link inside Login, not a peer.
   [Pages.Register]: {
@@ -123,6 +124,7 @@ const routes: Routes = {
     group: NavGroup.Hidden,
     paletteGroup: 'Account',
     aliases: ['register', 'sign up', 'signup', 'join'],
+    chromeless: true,
   },
   // A detail state of the feed, reached by tapping a card. The title is what the
   // header reads — you are still in Cards, so it says Cards.

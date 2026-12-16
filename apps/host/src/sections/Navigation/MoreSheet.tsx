@@ -1,7 +1,6 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 import Box from '@mui/material/Box';
-import Chip from '@mui/material/Chip';
 import Divider from '@mui/material/Divider';
 import Drawer from '@mui/material/Drawer';
 import List from '@mui/material/List';
@@ -54,6 +53,9 @@ function MoreSheet({ open, onClose }: MoreSheetProps) {
           borderTopRightRadius: 14,
           pb: 'env(safe-area-inset-bottom)',
           maxHeight: '80vh',
+          // a sheet, not a slab: on a tablet it stays phone-width and centred
+          maxWidth: 560,
+          mx: 'auto',
         },
       }}
     >
@@ -64,8 +66,9 @@ function MoreSheet({ open, onClose }: MoreSheetProps) {
       </Box>
 
       <Box sx={{ px: 2, pb: 2 }}>
+        {/* one "experimental" for the group, not a tag repeated on every row */}
         <Typography variant="overline" sx={{ color: 'text.secondary' }}>
-          Labs
+          Labs · experimental
         </Typography>
         <List sx={{ py: 0.5 }}>
           {labs.map((route) => {
@@ -86,9 +89,6 @@ function MoreSheet({ open, onClose }: MoreSheetProps) {
                 <ListItemText primaryTypographyProps={{ fontSize: '0.9375rem' }}>
                   {route.title}
                 </ListItemText>
-                {route.experimental && (
-                  <Chip label="experimental" variant="outlined" size="small" />
-                )}
               </ListItemButton>
             );
           })}

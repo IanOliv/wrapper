@@ -25,7 +25,7 @@ const Root = styled('div')({
   position: 'relative',
   width: '100%',
   minHeight: 760,
-  borderRadius: 16,
+  borderRadius: 8,
   background: '#4d7356',
   display: 'grid',
   columnGap: 14,
@@ -49,6 +49,14 @@ const Hud = styled('div')({
   alignItems: 'center',
   gap: 20,
   padding: '0 14px',
+  // a phone gets two rows instead of energy and sound running off the edge
+  '@container (max-width: 560px)': {
+    height: 'auto',
+    minHeight: 34,
+    flexWrap: 'wrap',
+    gap: '8px 14px',
+    padding: '6px 12px',
+  },
 });
 
 const HpTrack = styled('div', { shouldForwardProp: noForward })<{ $pulse: boolean }>(

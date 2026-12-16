@@ -52,6 +52,8 @@ type PathRouteCustomProps = {
   /** the module asks the shell for its gutter — for a route whose content *is*
    *  the page, like ARfiti's map. The shell still owns header, rail and toasts. */
   fullBleed?: boolean;
+  /** no header, rail or bottom bar: the page is the whole screen (sign in / sign up) */
+  chromeless?: boolean;
 };
 
 type Routes = Record<Pages, PathRouteProps & PathRouteCustomProps>;

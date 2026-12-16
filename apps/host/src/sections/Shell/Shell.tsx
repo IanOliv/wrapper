@@ -1,6 +1,10 @@
+import { useLocation } from 'react-router-dom';
+
 import Box from '@mui/material/Box';
 import { useTheme } from '@mui/material/styles';
 import useMediaQuery from '@mui/material/useMediaQuery';
+
+import { motion } from 'framer-motion';
 
 import { useActiveRoute } from '@/routes/utils';
 import Header from '@/sections/Header';
@@ -14,11 +18,17 @@ function Shell({ children }: ShellProps) {
   const theme = useTheme();
   const isDesktop = useMediaQuery(theme.breakpoints.up('md'));
   const route = useActiveRoute();
+  const { pathname } = useLocation();
+  // The "room" is the first path segment: /card → /card/a stays in the same
+  // room (no remount, the shared-element expand survives), /modules/a → /modules/b
+  // keeps the remote's host mounted.
+  const room = pathname.split('/')[1]?.toLowerCase() ?? '';
 
   // A module can ask for the gutter when its content *is* the page — ARfiti's
   // map. That is the only thing the flag changes; the module still never sets
   // the header, the nav or the toasts.
   const fullBleed = Boolean(route?.fullBleed);
+  const chromeless = Boolean(route?.chromeless);
 
   return (
     <Box
@@ -33,15 +43,18 @@ function Shell({ children }: ShellProps) {
         backgroundColor: 'background.default',
       }}
     >
-      <Header />
+      {!chromeless && <Header />}
 
       <Box sx={{ display: 'flex', flexGrow: 1, minHeight: 0 }}>
-        {isDesktop && <Rail />}
+        {isDesktop && !chromeless && <Rail />}
 
         {/* Where the shell stops. Desktop gutter 24px, mobile 16px;
             page top/bottom 48px on desktop. The module owns everything inside. */}
         <Box
-          component="main"
+          component={motion.main}
+          key={room}
+          // No entrance animation: the DS never fades route content in.
+          // Remounting per room starts every room scrolled to the top.
           sx={{
             flexGrow: 1,
             minWidth: 0,
@@ -56,7 +69,7 @@ function Shell({ children }: ShellProps) {
         </Box>
       </Box>
 
-      {!isDesktop && <BottomBar />}
+      {!isDesktop && !chromeless && <BottomBar />}
     </Box>
   );
 }

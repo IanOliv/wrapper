@@ -1,12 +1,11 @@
+import Meta from '@/components/Meta';
 import DeckArea from '@/components/Micro/DeckArea';
-import { FullSizeCenteredFlexBox } from '@/components/styled';
 
 function DeckBoard() {
   return (
     <>
-      <FullSizeCenteredFlexBox>
-        <DeckArea />
-      </FullSizeCenteredFlexBox>
+      <Meta title="DeckBoard" />
+      <DeckArea />
     </>
   );
 }

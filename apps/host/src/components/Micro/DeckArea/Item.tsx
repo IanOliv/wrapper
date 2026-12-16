@@ -1,502 +1,243 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import { useState } from 'react';
 
+import Box from '@mui/material/Box';
+import MenuItem from '@mui/material/MenuItem';
+import Select from '@mui/material/Select';
+import { useTheme } from '@mui/material/styles';
+
+import { ArrowsOutCardinal, SlidersHorizontal } from '@phosphor-icons/react';
+import { motion } from 'framer-motion';
+
+import SliderRow from '../DeckDevelopment/SliderRow';
+import { Group, GroupLabel, PanelHeader, PanelTitle, TagChip } from '../DeckDevelopment/styled';
+import {
+  dropPosition,
+  format,
+  ranges,
+  seconds,
+  spawnPoints,
+  workbench,
+} from '../DeckDevelopment/utils';
 import Card from './card';
-import {
-  AttributeDetailsProps,
-  AttributeMatrix,
-  InputAttribute as InputAtribute,
-  SelectionAttribute,
-  SelectionOption,
-} from './inputs';
-// import { min, values, values } from 'lodash';
-import {
-  Area,
-  BoxColumn,
-  DeckArea,
-  DeckBox,
-  DeckCard,
-  DeckCardFront,
-  DeckContainer,
-  InputButton,
-  InputRange,
-  InputText,
-  LabelRange,
-  OptionRange,
-  SelectionRange,
-  SpanRange,
-} from './styled';
-import { functionPosition, renderAnimations, scaleAnimation } from './utils';
+import { CardSlot, Controls, Playground, SpawnButton, Stage } from './styled';
+import { functionPosition } from './utils';
 
-interface ScalarPosition {
-  initial: number;
-  scalar: number;
-  metric: string;
-}
+const animations = [
+  { value: 'none', label: 'None' },
+  { value: 'breathing', label: 'Breathing' },
+  { value: 'ambiant', label: 'Ambient' },
+];
 
-// const functionPosition = (index: number, scalarPosition: ScalarPosition) => {
-//   return `${scalarPosition.initial + scalarPosition.scalar * index}${scalarPosition.metric}`;
-// };
+const easings = ['ease-out', 'ease-in', 'ease-in-out', 'linear'];
 
-interface Animation {
-  [name: string]: any;
-}
-
-const cardDetailsExample = {
-  cardName: 'cardeDetailsExample',
-  cardDescription: 'cardeDetailsExample fdsfd  fsdf fd',
-  cardImage: 'http://localhost:5173/assets/iso.jpg',
-  cardAttack1: 'cardeDetailsExample',
-  cardAttack2: 'cardeDetailsExample',
-};
-
+/**
+ * The physics playground: a stage of cards and the knobs that place them. Same
+ * state as before — quantity, scale, spread, position, animation, easing,
+ * duration and the five spawn points — laid out like `/deck-development`.
+ */
 function Item() {
-  const [attributeMatrix, setAttributeMatrix] = useState({
-    left: {
-      value: 2.6,
-      min: 0,
-      max: 8,
-      step: 0.05,
-    } as AttributeDetailsProps,
-    top: {
-      value: 0,
-      min: 0,
-      max: 9,
-      step: 0.05,
-    } as AttributeDetailsProps,
-    qnt: {
-      value: 1,
-      // value: 9,
-      min: 0,
-      max: 15,
-      step: 1,
-    } as AttributeDetailsProps,
-    scale: {
-      value: 0.5,
-      min: 0,
-      max: 2,
-      step: 0.1,
-    } as AttributeDetailsProps,
-    duration: {
-      value: 1,
-      min: 0,
-      max: 15,
-      step: 1,
-    } as AttributeDetailsProps,
-    positionH: {
-      value: 0,
-      min: -2,
-      max: 92,
-      step: 1,
-    } as AttributeDetailsProps,
-    positionV: {
-      value: 0,
-      min: -6,
-      max: 77,
-      step: 1,
-    } as AttributeDetailsProps,
-    // positionH: {
-    //   value: 0,
-    //   min: -5,
-    //   max: 5,
-    //   step: 0.5,
-    // } as AttributeDetailsProps,
-    // positionV: {
-    //   value: 0,
-    //   min: -5,
-    //   max: 5,
-    //   step: 0.5,
-    // } as AttributeDetailsProps,
-  } as AttributeMatrix);
-
-  const {
-    left: { value: left, min: leftMin, max: leftMax, step: leftStep },
-    top: { value: top, min: topMin, max: topMax, step: topStep },
-    qnt: { value: qnt, min: qntMin, max: qntMax, step: qntStep },
-    scale: { value: scale, min: scaleMin, max: scaleMax, step: scaleStep },
-    duration: { value: duration, min: durationMin, max: durationMax, step: durationStep },
-    positionH: { value: positionH, min: positionHMin, max: positionHMax, step: positionHStep },
-    positionV: { value: positionV, min: positionVMin, max: positionVMax, step: positionVStep },
-  } = attributeMatrix;
-
-  const valuesAnimation = [
-    { value: 'breathing', label: 'breathing' },
-    { value: 'ambiant', label: 'ambiant' },
-  ] as unknown as SelectionOption[];
-
-  const valuesEasingFunction = [
-    { value: 'ease-out', label: 'ease-out' },
-    { value: 'ease-in', label: 'ease-in' },
-    { value: 'ease-in-out', label: 'ease-in-out' },
-    { value: 'linear', label: 'linear' },
-  ] as unknown as SelectionOption[];
-
-  const [animationOption, setAnimationOption] = useState('');
-  const [animationEasingFunction, setAnimationEasingFunction] = useState('');
-  const [animationIterationCount, setAnimationIterationCount] = useState('');
+  const theme = useTheme();
+  const [deck, setDeck] = useState({
+    qnt: 5,
+    scale: 0.8,
+    left: 6,
+    positionH: 10,
+    positionV: 14,
+    duration: 1.2,
+  });
+  const [animation, setAnimation] = useState('none');
+  const [easing, setEasing] = useState('ease-in-out');
   const [selection, setSelection] = useState<number[]>([]);
 
-  const animation = renderAnimations(scaleAnimation);
+  const set = (patch: Partial<typeof deck>) => setDeck((current) => ({ ...current, ...patch }));
+  const toggle = (index: number) =>
+    setSelection((current) =>
+      current.includes(index) ? current.filter((n) => n !== index) : [...current, index],
+    );
 
-  const dPosition = [];
-  const totalPosition = qnt;
+  const selectSx = {
+    height: 32,
+    fontSize: 12,
+    backgroundColor: 'background.default',
+    '& .MuiSelect-select': { paddingBlock: 0, paddingInline: '10px' },
+  };
 
-  // for (let i = 0; i < totalPosition; i++) {
-  //   // console.log(functionPosition(i, scalarPosition));
-  //   console.log(functionPosition(totalPosition - i, { initial: 1, scalar: 0.5, metric: '%' }));
-  //   dPosition.push({
-  //     left: functionPosition( i, { initial: positionH, scalar: left, metric: '%' }),
-  //     top: functionPosition( i, { initial: positionV, scalar: top, metric: '%' }),
-  //   });
-  // }
-
-  for (let i = 0; i < totalPosition; i++) {
-    // console.log(functionPosition(i, scalarPosition));
-    console.log(functionPosition(totalPosition - i, { initial: 1, scalar: 0.5, metric: '%' }));
-    dPosition.push({
-      left: functionPosition(i, { initial: positionH, scalar: left, metric: '%' }),
-      top: functionPosition(i, { initial: positionV, scalar: top, metric: '%' }),
-    });
-  }
-
-  console.log(JSON.stringify(dPosition));
+  const enter = {
+    duration: theme.shell.motion.duration.enter / 1000,
+    ease: [0, 0, 0.2, 1],
+  };
 
   return (
-    <DeckContainer>
-      <Area>
-        <DeckBox>
-          <BoxColumn>
-            {/* <span> */}
-            {/* <InputAtribute
-              name="left"
-              min={leftMin}
-              max={leftMax}
-              step={leftStep}
-              
-              value={left}
-              onchange={(value) =>
-                setAttributeMatrix({
-                  ...attributeMatrix,
-                  left: { ...attributeMatrix.left, value: +value },
-                })
-              }
-            /> */}
-            {/* <InputAtribute
-              name="top"
-              min={topMin}
-              max={topMax}
-              step={topStep}
-              value={top}
-              onchange={(value) =>
-                setAttributeMatrix({
-                  ...attributeMatrix,
-                  top: { ...attributeMatrix.top, value: +value },
-                })
-              }
-            /> */}
-            <InputAtribute
-              name="qnt"
-              min={qntMin}
-              max={qntMax}
-              step={qntStep}
-              value={qnt}
-              onchange={(value) =>
-                setAttributeMatrix({
-                  ...attributeMatrix,
-                  qnt: { ...attributeMatrix.qnt, value: +value },
-                })
-              }
-            />
-            <InputAtribute
-              name="scale"
-              min={scaleMin}
-              max={scaleMax}
-              step={scaleStep}
-              value={scale}
-              onchange={(value) =>
-                setAttributeMatrix({
-                  ...attributeMatrix,
-                  scale: { ...attributeMatrix.scale, value: +value },
-                })
-              }
-            />
-            <InputAtribute
-              name="duration"
-              min={durationMin}
-              max={durationMax}
-              step={durationStep}
-              value={duration}
-              onchange={(value) =>
-                setAttributeMatrix({
-                  ...attributeMatrix,
-                  duration: { ...attributeMatrix.duration, value: +value },
-                })
-              }
-            />
-            <InputButton
-              onClick={() =>
-                setAttributeMatrix({
-                  ...attributeMatrix,
-                  left: { ...attributeMatrix.positionV, value: 0 },
-                })
-              }
+    <Playground>
+      <Stage>
+        {Array.from({ length: deck.qnt }, (_, index) => (
+          <CardSlot
+            key={index}
+            aria-pressed={selection.includes(index)}
+            aria-label={`Card ${index + 1}`}
+            onClick={() => toggle(index)}
+            style={{
+              left: functionPosition(index, {
+                initial: deck.positionH,
+                scalar: deck.left,
+                metric: '%',
+              }),
+              top: `${deck.positionV}%`,
+              scale: String(deck.scale),
+              zIndex: index,
+            }}
+          >
+            <motion.div
+              style={{ width: '100%' }}
+              initial={{ opacity: 0, y: theme.shell.motion.rise }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ ...enter, delay: index * theme.shell.motion.stagger }}
             >
-              reset left
-            </InputButton>
-            <InputButton
-              onClick={() =>
-                setAttributeMatrix({
-                  ...attributeMatrix,
-                  left: { ...attributeMatrix.positionV, value: 2.6 },
-                })
-              }
+              <Card
+                index={index}
+                name={`Card ${index + 1}`}
+                selected={selection.includes(index)}
+                loop={animation}
+                seconds={deck.duration}
+                easing={easing}
+              />
+            </motion.div>
+          </CardSlot>
+        ))}
+
+        <Box
+          component="span"
+          sx={{
+            position: 'absolute',
+            left: 12,
+            bottom: 10,
+            fontFamily: theme.shell.fontFamilyMono,
+            fontSize: 11,
+            color: workbench(theme).muted,
+            pointerEvents: 'none',
+          }}
+        >
+          x {format(deck.positionH)} | y {format(deck.positionV)} | scale {deck.scale.toFixed(2)}
+        </Box>
+      </Stage>
+
+      <Controls>
+        <PanelHeader>
+          <SlidersHorizontal size={15} />
+          <PanelTitle>Controls</PanelTitle>
+          <TagChip sx={{ ml: 'auto' }}>
+            {deck.qnt} {deck.qnt === 1 ? 'card' : 'cards'}
+          </TagChip>
+        </PanelHeader>
+
+        <Group>
+          <GroupLabel>Layout</GroupLabel>
+          <SliderRow
+            label="Quantity"
+            {...ranges.qnt}
+            value={deck.qnt}
+            display={String(deck.qnt)}
+            onChange={(qnt) => {
+              set({ qnt });
+              setSelection((current) => current.filter((n) => n < qnt));
+            }}
+          />
+          <SliderRow
+            label="Scale"
+            min={0.2}
+            max={ranges.scale.max}
+            step={ranges.scale.step}
+            value={deck.scale}
+            display={deck.scale.toFixed(2)}
+            onChange={(scale) => set({ scale })}
+          />
+          <SliderRow
+            label="Spread"
+            min={0}
+            max={8}
+            step={0.05}
+            value={deck.left}
+            display={format(deck.left)}
+            onChange={(left) => set({ left })}
+          />
+          <SliderRow
+            label="Position H"
+            {...ranges.positionH}
+            value={deck.positionH}
+            display={format(deck.positionH)}
+            onChange={(positionH) => set({ positionH })}
+          />
+          <SliderRow
+            label="Position V"
+            {...ranges.positionV}
+            value={deck.positionV}
+            display={format(deck.positionV)}
+            onChange={(positionV) => set({ positionV })}
+          />
+        </Group>
+
+        <Group>
+          <GroupLabel>Motion</GroupLabel>
+          <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1 }}>
+            <Select
+              value={animation}
+              onChange={(event) => setAnimation(event.target.value)}
+              inputProps={{ 'aria-label': 'Animation' }}
+              sx={selectSx}
             >
-              set left
-            </InputButton>
-          </BoxColumn>
-          <BoxColumn>
-            <SelectionAttribute
-              name="animation"
-              onchange={(value) => setAnimationOption(value)}
-              values={valuesAnimation}
-            />
-            <SelectionAttribute
-              name="easing function"
-              onchange={(value) => setAnimationEasingFunction(value)}
-              values={valuesEasingFunction}
-            />
-            {/* <SelectionAttribute
-              name='animation Iteration'
-              onchange={(value) => setAnimationIterationCount(value)}
-              values={animationIterationCount}
-            />             */}
-          </BoxColumn>
-          <BoxColumn>
-            {/* <span> */}
-            <InputAtribute
-              name="positionH"
-              min={positionHMin}
-              max={positionHMax}
-              step={positionHStep}
-              value={positionH}
-              onchange={(value) =>
-                setAttributeMatrix({
-                  ...attributeMatrix,
-                  positionH: { ...attributeMatrix.positionH, value: +value },
-                })
-              }
-            />
-            <InputAtribute
-              name="positionV"
-              min={positionVMin}
-              max={positionVMax}
-              step={positionVStep}
-              value={positionV}
-              onchange={(value) =>
-                setAttributeMatrix({
-                  ...attributeMatrix,
-                  positionV: { ...attributeMatrix.positionV, value: +value },
-                })
-              }
-            />
-            <SpanRange> positionH : {positionH}</SpanRange>
-            <SpanRange> positionV : {positionV}</SpanRange>
-          </BoxColumn>
-          <BoxColumn>
-            {/* <span> */}
-            <SpanRange> left : {left}</SpanRange>
-            <SpanRange> top : {top}</SpanRange>
-            <SpanRange> qnt : {qnt}</SpanRange>
-            <SpanRange> scale : {scale}</SpanRange>
-            <SpanRange> duration : {duration}</SpanRange>
-          </BoxColumn>
-          <BoxColumn>
-            {/* <span> */}
-            <InputButton
-              onClick={() =>
-                setAttributeMatrix({
-                  ...attributeMatrix,
-                  positionV: { ...attributeMatrix.positionV, value: -6 },
-                  positionH: { ...attributeMatrix.positionH, value: -2 },
-                })
-              }
+              {animations.map((option) => (
+                <MenuItem key={option.value} value={option.value}>
+                  {option.label}
+                </MenuItem>
+              ))}
+            </Select>
+            <Select
+              value={easing}
+              onChange={(event) => setEasing(event.target.value)}
+              inputProps={{ 'aria-label': 'Easing' }}
+              sx={selectSx}
             >
-              Drop Position
-            </InputButton>
-            <InputButton
-              onClick={() =>
-                setAttributeMatrix({
-                  ...attributeMatrix,
-                  positionV: { ...attributeMatrix.positionV, value: 77 },
-                  positionH: { ...attributeMatrix.positionH, value: 92 },
-                })
-              }
-            >
-              footerPosition
-            </InputButton>
-            <br />
-            <InputButton
-              onClick={() =>
-                setAttributeMatrix({
-                  ...attributeMatrix,
-                  positionV: { ...attributeMatrix.positionV, value: 40 },
-                  positionH: { ...attributeMatrix.positionH, value: 14 },
-                })
-              }
-            >
-              DeckSpawn
-            </InputButton>
-            <InputButton
-              onClick={() =>
-                setAttributeMatrix({
-                  ...attributeMatrix,
-                  positionV: { ...attributeMatrix.positionV, value: 40 },
-                  positionH: { ...attributeMatrix.positionH, value: 60 },
-                })
-              }
-            >
-              shopSpawn
-            </InputButton>
-            <br />
-            <InputButton
-              onClick={() =>
-                setAttributeMatrix({
-                  ...attributeMatrix,
-                  positionV: { ...attributeMatrix.positionV, value: 40 },
-                  positionH: { ...attributeMatrix.positionH, value: 76 },
-                })
-              }
-            >
-              discardSpawn
-            </InputButton>
-            <br />
-            <InputButton
-              onClick={() =>
-                setAttributeMatrix({
-                  ...attributeMatrix,
-                  scale: { ...attributeMatrix.scale, value: 1.2 },
-                })
-              }
-            >
-              bigger
-            </InputButton>
-            <InputButton
-              onClick={() =>
-                setAttributeMatrix({
-                  ...attributeMatrix,
-                  scale: { ...attributeMatrix.scale, value: 0.5 },
-                })
-              }
-            >
-              smaller
-            </InputButton>
-            <InputButton
-              onClick={() =>
-                setAttributeMatrix({
-                  ...attributeMatrix,
-                  scale: { ...attributeMatrix.scale, value: 1 },
-                })
-              }
-            >
-              normal
-            </InputButton>
-            <br />
-            <InputButton
-              onClick={() =>
-                setAttributeMatrix({
-                  ...attributeMatrix,
-                  scale: { ...attributeMatrix.scale, value: 1.2 },
-                })
-              }
-            >
-              open deck
-            </InputButton>
-            <InputButton
-              onClick={() =>
-                setAttributeMatrix({
-                  ...attributeMatrix,
-                  scale: { ...attributeMatrix.scale, value: 0.5 },
-                })
-              }
-            >
-              smaller
-            </InputButton>
-            <InputButton
-              onClick={() =>
-                setAttributeMatrix({
-                  ...attributeMatrix,
-                  scale: { ...attributeMatrix.scale, value: 1 },
-                })
-              }
-            >
-              normal
-            </InputButton>
-            <br />
-            <InputButton
-              onClick={() =>
-                setAttributeMatrix({
-                  ...attributeMatrix,
-                  scale: { ...attributeMatrix.scale, value: 1.2 },
-                })
-              }
-            >
-              bigger
-            </InputButton>
-            <InputButton
-              onClick={() =>
-                setAttributeMatrix({
-                  ...attributeMatrix,
-                  scale: { ...attributeMatrix.scale, value: 0.5 },
-                })
-              }
-            >
-              smaller
-            </InputButton>
-            <InputButton
-              onClick={() =>
-                setAttributeMatrix({
-                  ...attributeMatrix,
-                  scale: { ...attributeMatrix.scale, value: 1 },
-                })
-              }
-            >
-              normal
-            </InputButton>
-          </BoxColumn>
-        </DeckBox>
-        <DeckArea>
-          {dPosition.map((item, index) => (
-            <Card
-              key={index}
-              cardDetails={cardDetailsExample}
-              // left={`${positionH}%`}
-              // top={`${positionV}%`}
-              left={item.left}
-              top={item.top}
-              // left={`${item.left}%`}
-              // top={`${item.top}%`}
-              duration={duration}
-              scale={scale}
-              animation={animationOption}
-              animationEasingFunction={animationEasingFunction}
-              keyframes={animation}
-              isSelected={selection.includes(index)}
-              onClick={() => {
-                if (selection.includes(index)) {
-                  const filtredSelection = selection.filter((num) => num !== index);
-                  setSelection([...filtredSelection]);
-                } else {
-                  setSelection([...selection, index]);
-                }
-              }}
-            />
-          ))}
-        </DeckArea>
-      </Area>
-      {/* <DeckCardCustom/> */}
-    </DeckContainer>
+              {easings.map((value) => (
+                <MenuItem key={value} value={value}>
+                  {value}
+                </MenuItem>
+              ))}
+            </Select>
+          </Box>
+          <SliderRow
+            label="Duration"
+            {...ranges.duration}
+            value={deck.duration}
+            display={seconds(deck.duration)}
+            onChange={(duration) => set({ duration })}
+          />
+        </Group>
+
+        <Group>
+          <GroupLabel>Spawn</GroupLabel>
+          <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1 }}>
+            {spawnPoints.map((point) => (
+              <SpawnButton
+                key={point.label}
+                onClick={() => set({ positionH: point.positionH, positionV: point.positionV })}
+              >
+                {point.label}
+              </SpawnButton>
+            ))}
+          </Box>
+          <SpawnButton
+            className="accent"
+            onClick={() =>
+              set({ positionH: dropPosition.positionH, positionV: dropPosition.positionV })
+            }
+            sx={{ gap: 1 }}
+          >
+            <ArrowsOutCardinal size={14} />
+            {dropPosition.label}
+          </SpawnButton>
+        </Group>
+      </Controls>
+    </Playground>
   );
 }
 
