@@ -5,9 +5,11 @@
   "type": "module",
   "description": "Wrapper shell — hosts federated remotes",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --host",
     "build": "tsc && vite build",
     "preview": "vite preview",
+    "shots": "node ../../.claude/scripts/shoot.mjs",
+    "e2e": "playwright test",
     "https-preview": "serve dist"
   },
   "dependencies": {
@@ -40,6 +42,7 @@
   "devDependencies": {
     "@module-federation/runtime": "^2.9.0",
     "@module-federation/vite": "^1.21.6",
+    "@playwright/test": "^1.66.1",
     "@types/lodash": "^4.17.13",
     "@types/node": "^18.7.21",
     "@types/react": "^18.0.21",
