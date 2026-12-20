@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { matchPath, useLocation } from 'react-router-dom';
 
 import { entryToRoute } from '@/remotes/toRoute';
+import useDisabledIngredientUrls from '@/store/ingredients';
 import useRemoteManifest from '@/store/remotes';
 import { hasPermission, useWrapperSessionState } from '@/store/session';
 
@@ -59,18 +60,39 @@ function useDynamicRoutes(): Route[] {
   );
 }
 
+/**
+ * Drops nav entries whose path matches a disabled ingredient. Nav only — the
+ * route stays mounted, so a direct URL still works. Hidden/Account are never cut.
+ */
+function useWithoutDisabled(list: Route[]): Route[] {
+  const [disabled] = useDisabledIngredientUrls();
+
+  return list.filter(
+    (route) =>
+      route.group === NavGroup.Hidden ||
+      route.group === NavGroup.Account ||
+      !disabled.includes(route.path),
+  );
+}
+
 /** `routesInGroup`, extended with whatever the remote manifest has published. */
 function useRoutesInGroup(group: NavGroup): Route[] {
   const dynamic = useDynamicRoutes();
 
-  return [...routesInGroup(group), ...dynamic.filter((route) => route.group === group)];
+  return useWithoutDisabled([
+    ...routesInGroup(group),
+    ...dynamic.filter((route) => route.group === group),
+  ]);
 }
 
 /** Every navigable route — static and manifest-sourced — for ⌘K and `useRecents`. */
 function useNavigableRoutes(): Route[] {
   const dynamic = useDynamicRoutes();
 
-  return [...mountedRoutes().filter(isNavigable), ...dynamic.filter(isNavigable)];
+  return useWithoutDisabled([
+    ...mountedRoutes().filter(isNavigable),
+    ...dynamic.filter(isNavigable),
+  ]);
 }
 
 /** The route the shell is currently showing — the header's module name comes from here. */

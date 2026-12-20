@@ -76,4 +76,13 @@ export async function changePassword(
   return parseJson<ChangePasswordResponse>(response);
 }
 
+/** Urls of the ingredients an admin switched off (`is_enabled === false`). */
+export async function fetchDisabledIngredientUrls(token: string): Promise<string[]> {
+  const response = await fetch(`${requireEnv('VITE_WRAPPER_API_URL')}/ingredients`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const body = await parseJson<{ data?: { url: string; is_enabled: boolean }[] }>(response);
+  return (body.data ?? []).filter((item) => item.is_enabled === false).map((item) => item.url);
+}
+
 export { ApiError };

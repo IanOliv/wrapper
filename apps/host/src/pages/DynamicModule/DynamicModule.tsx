@@ -14,6 +14,7 @@ import RemoteModuleErrorFallback from '@/error-handling/fallbacks/RemoteModule';
 import { loadRemoteModule } from '@/remotes/registry';
 import routes from '@/routes';
 import { Pages } from '@/routes/types';
+import useDisabledIngredientUrls from '@/store/ingredients';
 import useRemoteManifest from '@/store/remotes';
 import { hasPermission, useWrapperSessionState } from '@/store/session';
 
@@ -32,6 +33,7 @@ function DynamicModule() {
   const { status, entries } = useRemoteManifest();
   const theme = useTheme();
   const [session] = useWrapperSessionState();
+  const [, onIngredientsChange] = useDisabledIngredientUrls();
 
   const entry = entries.find((candidate) => candidate.id === remoteId);
   const RemoteComponent = useMemo(
@@ -107,6 +109,7 @@ function DynamicModule() {
             theme={theme}
             userProfile={{ role, tenantName: FALLBACK_TENANT_NAME }}
             token={session.token}
+            onIngredientsChange={onIngredientsChange}
           />
         </Suspense>
       </ErrorBoundary>
