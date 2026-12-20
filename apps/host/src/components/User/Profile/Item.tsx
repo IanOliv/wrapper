@@ -22,7 +22,7 @@ import {
 import routes from '@/routes';
 import { Pages } from '@/routes/types';
 import { useWrapperSessionState } from '@/store/session';
-import { fetchProfile } from '@/utils/auth/api';
+import { ApiError, fetchProfile } from '@/utils/auth/api';
 import type { ProfileResponse } from '@/utils/auth/types';
 
 // The RBAC error a freshly-signed-up user gets from GET /profile (no
@@ -51,8 +51,15 @@ function Item() {
         if (!cancelled) setServerProfile(profile);
       })
       .catch((err) => {
-        if (!cancelled)
-          setProfileError(err instanceof Error ? err.message : 'Failed to fetch profile');
+        if (cancelled) return;
+        // the token is dead server-side: drop it so the whole shell reads signed-out
+        // (a missing permission keeps the session and gets the hint below)
+        const dead =
+          err instanceof ApiError &&
+          err.status === 401 &&
+          !err.message.toLowerCase().includes('permission');
+        if (dead) clearSession();
+        else setProfileError(err instanceof Error ? err.message : 'Failed to fetch profile');
       })
       .finally(() => {
         if (!cancelled) setIsLoading(false);
@@ -61,6 +68,8 @@ function Item() {
     return () => {
       cancelled = true;
     };
+    // clearSession is a fresh closure each render; the effect only cares about the token
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session.token]);
 
   if (!session.token) {
@@ -77,7 +86,9 @@ function Item() {
           color="primary"
           fullWidth
           sx={{ mt: 3 }}
-          onClick={() => navigate(routes[Pages.Login].path)}
+          onClick={() =>
+            navigate(routes[Pages.Login].path, { state: { from: routes[Pages.Profile].path } })
+          }
         >
           Sign in
         </Button>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link as RouterLink } from 'react-router-dom';
+import { Link as RouterLink, useLocation } from 'react-router-dom';
 
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -25,6 +25,8 @@ import { signup } from '@/utils/auth/api';
 // The social buttons still only alert — out of scope here, real auth is now
 // wired only for username/password via the wrapper-api auth worker.
 function Register() {
+  // carries Login's `from` back, so the round trip keeps the destination
+  const { state } = useLocation();
   const [register, setRegister] = useState({ username: '', password: '', email: '' });
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -76,7 +78,7 @@ function Register() {
       footer={
         <>
           Already have an account?{' '}
-          <Link component={RouterLink} to={routes[Pages.Login].path}>
+          <Link component={RouterLink} to={routes[Pages.Login].path} state={{ from: state?.from }}>
             Sign in
           </Link>
           .

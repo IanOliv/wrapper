@@ -33,9 +33,9 @@ function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProps) {
   const { motion: m } = theme.shell;
 
   const rise = {
-    hidden: { opacity: 0, y: m.rise },
+    // position only: the DS never fades route content in
+    hidden: { y: m.rise },
     shown: {
-      opacity: 1,
       y: 0,
       transition: { duration: m.duration.enter / 1000, ease: [0, 0, 0.2, 1] },
     },

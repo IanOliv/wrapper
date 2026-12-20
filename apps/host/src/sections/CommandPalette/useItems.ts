@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 import {
   ArrowCounterClockwise,
@@ -39,6 +39,7 @@ const GROUP_FOR: Record<string, PaletteGroup> = {
  */
 function useItems(close: () => void): PaletteItem[] {
   const navigate = useNavigate();
+  const { pathname, search } = useLocation();
   const [themeMode, themeActions] = useTheme();
   const [, hotKeysDialogActions] = useHotKeysDialog();
   const [session, sessionActions] = useWrapperSessionState();
@@ -50,7 +51,9 @@ function useItems(close: () => void): PaletteItem[] {
   return useMemo(() => {
     const go = (path: string) => () => {
       close();
-      navigate(path);
+      // Sign in comes back here afterwards
+      const isLogin = path === routes[Pages.Login].path;
+      navigate(path, isLogin ? { state: { from: pathname + search } } : undefined);
     };
 
     const routeItems: PaletteItem[] = navigable.map((route) => ({
@@ -153,6 +156,8 @@ function useItems(close: () => void): PaletteItem[] {
   }, [
     close,
     navigate,
+    pathname,
+    search,
     navigable,
     recents,
     themeMode,
