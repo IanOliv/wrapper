@@ -40,6 +40,7 @@ const bottomBar = 64;
 const content = {
   max: 1600,
   narrow: 960,
+  panelSplit: 720, // container width where two panels fit side by side
 } as const;
 
 const motion = {
@@ -91,7 +92,7 @@ const dark = {
   info: '#79B8E0',
   borderSubtle: '#232532',
   borderCard: '#2A2D3D',
-  borderControl: '#3F424D',
+  borderControl: '#6B6F82',
 } as const;
 
 const light = {
@@ -115,7 +116,7 @@ const light = {
   borderSubtle: '#E4E5EE',
   borderCard: '#E6E7F0',
   borderCardStrong: '#D7D9E6',
-  borderControl: '#CFD3E5',
+  borderControl: '#7F8398',
 } as const;
 
 // Elevation — four levels. On dark it is a lighter surface plus a hairline,
