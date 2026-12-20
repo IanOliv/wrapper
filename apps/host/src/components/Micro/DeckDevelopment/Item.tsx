@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 
 import { useTheme } from '@mui/material/styles';
-import useMediaQuery from '@mui/material/useMediaQuery';
 
+import useMeasure from '../ARfiti/useMeasure';
 import Inspector from './Inspector';
 import Layers from './Layers';
 import Stage from './Stage';
@@ -10,7 +10,7 @@ import Timeline from './Timeline';
 import { toCss } from './codegen';
 import { clamp } from './model';
 import { initialState, reducer } from './reducer';
-import { Workbench } from './styled';
+import { Module, Workbench, stackBelow } from './styled';
 import { cardBox } from './utils';
 
 /**
@@ -28,7 +28,9 @@ function Item() {
   const [copied, setCopied] = useState(false);
 
   const theme = useTheme();
-  const isCompact = useMediaQuery(theme.breakpoints.down(900));
+  // measured on the module, not the viewport; 0 until the first layout
+  const [moduleRef, { width }] = useMeasure();
+  const isCompact = !!width && width < stackBelow(theme);
 
   const stageRef = useRef<HTMLDivElement>(null);
   const playheadRef = useRef(state.doc.playhead);
@@ -172,23 +174,25 @@ function Item() {
   };
 
   return (
-    <Workbench>
-      <Layers state={state} dispatch={dispatch} />
-      <Stage state={state} dispatch={dispatch} stageRef={stageRef} onCenter={centre} />
-      <Inspector
-        state={state}
-        dispatch={dispatch}
-        animation={animation}
-        onAnimation={applyAnimation}
-      />
-      <Timeline
-        state={state}
-        dispatch={dispatch}
-        onCopy={copy}
-        copied={copied}
-        compact={isCompact}
-      />
-    </Workbench>
+    <Module ref={moduleRef}>
+      <Workbench>
+        <Layers state={state} dispatch={dispatch} />
+        <Stage state={state} dispatch={dispatch} stageRef={stageRef} onCenter={centre} />
+        <Inspector
+          state={state}
+          dispatch={dispatch}
+          animation={animation}
+          onAnimation={applyAnimation}
+        />
+        <Timeline
+          state={state}
+          dispatch={dispatch}
+          onCopy={copy}
+          copied={copied}
+          compact={isCompact}
+        />
+      </Workbench>
+    </Module>
   );
 }
 

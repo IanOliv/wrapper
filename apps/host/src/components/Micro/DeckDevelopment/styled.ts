@@ -2,7 +2,7 @@ import Box from '@mui/material/Box';
 import ButtonBase from '@mui/material/ButtonBase';
 import MuiSlider from '@mui/material/Slider';
 // `styled` from @mui/material/styles (not @mui/system) so `theme.shell` is typed
-import { styled } from '@mui/material/styles';
+import { type Theme, styled } from '@mui/material/styles';
 
 import { FlexBox } from '@/components/styled';
 
@@ -11,14 +11,28 @@ import { workbench } from './utils';
 /** The band the timeline occupies; its rows scroll inside it. */
 const TIMELINE_BAND = 'clamp(200px, 34%, 340px)';
 
+const LAYERS_COLUMN = 168;
+
+/**
+ * Module width (not viewport: the rail takes its share) below which the
+ * workbench stacks. Stage and inspector are a two-panel pair that needs
+ * `panelSplit`; the layers column comes on top of that.
+ */
+const stackBelow = (theme: Theme) => theme.shell.layout.panelSplit + LAYERS_COLUMN;
+
+const stacked = (theme: Theme) => `@container (width < ${stackBelow(theme)}px)`;
+
+/** The module's own box, which the workbench's container queries measure. */
+const Module = styled(Box)({ height: '100%', containerType: 'inline-size' });
+
 /**
  * The body: Layers | Stage | Inspector, with the timeline spanning the stage and
- * inspector beneath. Under 900px (its own breakpoint, wider than the shell md) the columns stack and the inspector becomes a
- * bottom sheet.
+ * inspector beneath. Below `stackBelow` the columns stack and the inspector
+ * becomes a bottom sheet.
  */
 const Workbench = styled(Box)(({ theme }) => ({
   display: 'grid',
-  gridTemplateColumns: '168px 1fr 296px',
+  gridTemplateColumns: `${LAYERS_COLUMN}px 1fr 296px`,
   // The workbench fills the height the shell gives it and never exceeds it:
   // the three columns and the timeline scroll inside themselves instead of
   // pushing the page into a scrollbar.
@@ -33,9 +47,9 @@ const Workbench = styled(Box)(({ theme }) => ({
     "layers stage inspector"
     "layers timeline timeline"
   `,
-  // Below 1200px the inspector runs the full height: under the stage alone it
+  // Below `lg` the inspector runs the full height: under the stage alone it
   // was a 300px sliver at 1024×768 with its buttons scrolled out of sight.
-  [theme.breakpoints.between(900, 'lg')]: {
+  [`@container (width >= ${stackBelow(theme)}px) and (width < ${theme.breakpoints.values.lg}px)`]: {
     gridTemplateAreas: `
       "layers stage inspector"
       "layers timeline inspector"
@@ -44,7 +58,7 @@ const Workbench = styled(Box)(({ theme }) => ({
   borderRadius: theme.shape.borderRadius,
   border: `1px solid ${theme.shell.border.subtle}`,
   overflow: 'hidden',
-  [theme.breakpoints.down(900)]: {
+  [stacked(theme)]: {
     // A phone cannot show all four regions at once; here the page does scroll,
     // with the inspector as a bottom sheet.
     height: 'auto',
@@ -107,7 +121,7 @@ const StageGround = styled(Box, {
   backgroundColor: theme.palette.background.default,
   backgroundImage: grid ? `radial-gradient(${workbench(theme).dot} 1px, transparent 1px)` : 'none',
   backgroundSize: '18px 18px',
-  [theme.breakpoints.down(900)]: { minHeight: 320 },
+  [stacked(theme)]: { minHeight: 320 },
 }));
 
 /** Toolbar and toggle rows are in flow, so a narrow stage reflows them. */
@@ -244,8 +258,11 @@ const TagChip = styled(Readout)(({ theme }) => ({
   flex: 'none',
 }));
 
-/** A layer row: 30px, 6px radius, accent ground when selected. */
-const LayerRow = styled(ButtonBase, {
+/**
+ * A layer row: 30px, 6px radius, accent ground when selected. The row itself is
+ * not a control: select, collapse, solo and hide are sibling buttons inside it.
+ */
+const LayerRow = styled(Box, {
   shouldForwardProp: (prop) => prop !== 'selected' && prop !== 'depth',
 })<{ selected: boolean; depth: number }>(({ theme, selected, depth }) => ({
   height: 30,
@@ -261,6 +278,22 @@ const LayerRow = styled(ButtonBase, {
   color: selected ? theme.palette.primary.light : theme.palette.text.secondary,
   backgroundColor: selected ? theme.shell.tint : 'transparent',
   '&:hover': { backgroundColor: selected ? theme.shell.tint : theme.shell.surface.level1 },
+}));
+
+/** A control inside a layer row: inherits the row's color and type. */
+const RowButton = styled(ButtonBase)(({ theme }) => ({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  flexShrink: 0,
+  gap: 6,
+  height: '100%',
+  minWidth: 0,
+  color: 'inherit',
+  font: 'inherit',
+  textAlign: 'left',
+  borderRadius: theme.shape.borderRadius / 2,
+  '&:focus-visible': { outline: `2px solid ${theme.palette.primary.main}`, outlineOffset: -2 },
 }));
 
 /** Presets: 24px pills that never wrap their label. */
@@ -363,6 +396,7 @@ export {
   Group,
   GroupLabel,
   LayerRow,
+  RowButton,
   NumberField,
   OriginLeader,
   Panel,
@@ -380,4 +414,7 @@ export {
   StepperButton,
   TagChip,
   Workbench,
+  Module,
+  stackBelow,
+  stacked,
 };

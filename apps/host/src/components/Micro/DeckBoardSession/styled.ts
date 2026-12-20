@@ -3,6 +3,8 @@ import { styled } from '@mui/material/styles';
 
 import { keyframes } from '@emotion/react';
 
+import { card, drop, felt, foe, line, status, text } from './tokens';
+
 // Transient ($-prefixed) props style the node but never reach the DOM.
 const noForward = (prop: string) => !prop.startsWith('$');
 
@@ -16,25 +18,28 @@ const pulse = keyframes`
   50% { opacity: .6; }
 `;
 
+// the outline pulses, not the slot: its label must keep full contrast
 const hintPulse = keyframes`
-  0%, 100% { opacity: .4; }
-  50% { opacity: .8; }
+  0%, 100% { border-color: ${line.dashed}; }
+  50% { border-color: ${line.focus}; }
 `;
 
 const Root = styled('div')({
   position: 'relative',
   width: '100%',
-  minHeight: 760,
+  // fills the shell main; the board scales to fit (see `fitH`), so no page scroll
+  height: '100%',
   borderRadius: 8,
-  background: '#4d7356',
+  background: felt.ground,
   display: 'grid',
   columnGap: 14,
   rowGap: 16,
   padding: '22px 26px 26px',
   boxSizing: 'border-box',
   overflow: 'hidden',
-  outline: 'none',
   containerType: 'inline-size',
+  // the root carries the game's keyboard shortcuts, so it shows where focus is
+  '&:focus-visible': { outline: `2px solid ${line.focus}`, outlineOffset: 2 },
 });
 
 const Hud = styled('div')({
@@ -42,8 +47,8 @@ const Hud = styled('div')({
   gridRow: 1,
   height: 34,
   borderRadius: 8,
-  background: '#3f5c48',
-  border: '0.5px solid #7fa987',
+  background: felt.panel,
+  border: `0.5px solid ${line.control}`,
   boxSizing: 'border-box',
   display: 'flex',
   alignItems: 'center',
@@ -64,7 +69,7 @@ const HpTrack = styled('div', { shouldForwardProp: noForward })<{ $pulse: boolea
     width: 120,
     height: 8,
     borderRadius: 4,
-    background: '#2f4a38',
+    background: felt.well,
     overflow: 'hidden',
     animation: $pulse ? `${pulse} 150ms ease 1` : 'none',
     '@container (max-width: 1100px)': { width: 52 },
@@ -82,15 +87,15 @@ const ThreatPill = styled('div')({
   minWidth: 44,
   padding: '0 8px',
   borderRadius: 6,
-  background: '#5c2a24',
-  border: '1px solid #f0a68f',
+  background: foe.groundHot,
+  border: `1px solid ${foe.line}`,
   boxSizing: 'border-box',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
   gap: 4,
   fontSize: 12,
-  color: '#ffb69c',
+  color: foe.text,
   cursor: 'default',
 });
 
@@ -106,19 +111,19 @@ const HudPillButton = styled('button')({
   padding: '0 10px',
   borderRadius: 6,
   background: 'transparent',
-  border: '1px solid #7fa987',
+  border: `1px solid ${line.control}`,
   boxSizing: 'border-box',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
   gap: 5,
-  color: '#cfe0d2',
+  color: text.primary,
   fontFamily: 'inherit',
   fontSize: 11,
   cursor: 'pointer',
   transition: 'opacity .18s ease',
   '&:hover': { opacity: 0.75 },
-  '&:focus-visible': { outline: '2px solid #b8e6c0', outlineOffset: 2 },
+  '&:focus-visible': { outline: `2px solid ${line.focus}`, outlineOffset: 2 },
 });
 
 const EndTurnButton = styled('button', { shouldForwardProp: noForward })<{ $hot: boolean }>(
@@ -127,15 +132,15 @@ const EndTurnButton = styled('button', { shouldForwardProp: noForward })<{ $hot:
     padding: '0 12px',
     minWidth: 112,
     borderRadius: 6,
-    background: '#5f9c6d',
-    border: `1px solid ${$hot ? '#eefaf0' : '#b8e6c0'}`,
-    color: '#eefaf0',
+    background: drop.ground,
+    border: `1px solid ${$hot ? drop.text : line.focus}`,
+    color: drop.text,
     fontFamily: 'inherit',
     fontSize: 11,
     cursor: 'pointer',
     transition: 'transform .18s ease, opacity .18s ease',
     '&:hover': { transform: 'translateY(-1px)' },
-    '&:focus-visible': { outline: '2px solid #b8e6c0', outlineOffset: 2 },
+    '&:focus-visible': { outline: `2px solid ${line.focus}`, outlineOffset: 2 },
   }),
 );
 
@@ -160,7 +165,7 @@ const PLabel = styled('span')({
   fontSize: 9,
   letterSpacing: '.16em',
   textTransform: 'uppercase',
-  color: '#a8c4ad',
+  color: text.secondary,
 });
 
 /** The base `dbs-card` face: hand cards, played cards, pile/discard backs. */
@@ -168,8 +173,8 @@ const CardFace = styled('div', { shouldForwardProp: noForward })<{ $stripe?: str
   ({ $stripe }) => ({
     position: 'relative',
     borderRadius: 10,
-    background: '#262444',
-    border: '2px solid #4b4780',
+    background: card.ground,
+    border: `2px solid ${card.ring}`,
     boxSizing: 'border-box',
     display: 'flex',
     flexDirection: 'column',
@@ -186,7 +191,7 @@ const CardFace = styled('div', { shouldForwardProp: noForward })<{ $stripe?: str
       right: 3,
       height: 3,
       borderRadius: 1.5,
-      background: $stripe ?? '#9d97e0',
+      background: $stripe ?? card.accent,
       pointerEvents: 'none',
     },
     '&::after': {
@@ -235,7 +240,7 @@ const HandCardBox = styled(CardFace, { shouldForwardProp: noForward })<{ $dragOr
     ...($dragOrigin && {
       background: 'transparent !important',
       borderStyle: 'dashed !important',
-      borderColor: 'rgba(207,224,210,.5) !important',
+      borderColor: `${line.control} !important`,
       '& > *, &::before': { opacity: 0 },
     }),
   }),
@@ -245,7 +250,7 @@ const CardName = styled('span')({
   maxWidth: '100%',
   fontSize: 10,
   lineHeight: 1.15,
-  color: '#dcd9f5',
+  color: card.text,
   whiteSpace: 'nowrap',
   overflow: 'hidden',
   textOverflow: 'ellipsis',
@@ -257,7 +262,7 @@ const CardStats = styled('div')({
   justifyContent: 'space-between',
   width: '100%',
   fontSize: 9,
-  color: '#8f8ab8',
+  color: card.meta,
 });
 
 const CostBadge = styled('span')({
@@ -268,13 +273,13 @@ const CostBadge = styled('span')({
   height: 15,
   padding: '0 4px',
   borderRadius: 4,
-  background: '#3a3668',
+  background: card.badge,
   boxSizing: 'border-box',
   display: 'grid',
   placeItems: 'center',
   fontSize: 11,
   lineHeight: 1,
-  color: '#dcd9f5',
+  color: card.text,
 });
 
 const BoardWrap = styled('div')({
@@ -292,8 +297,8 @@ const EnemyTurnBanner = styled('div')({
   width: 182,
   height: 20,
   borderRadius: 6,
-  background: '#5c2a24',
-  border: '1px solid #f0a68f',
+  background: foe.groundHot,
+  border: `1px solid ${foe.line}`,
   boxSizing: 'border-box',
   display: 'flex',
   alignItems: 'center',
@@ -319,22 +324,22 @@ const Slot = styled('div', { shouldForwardProp: noForward })<{
   transition: 'transform .18s ease, opacity .18s ease',
   cursor: $variant === 'armed' ? 'pointer' : 'default',
   ...($variant === 'player' && {
-    background: 'rgba(65,101,75,.5)',
-    border: '2px dashed rgba(127,169,135,.45)',
+    background: felt.well,
+    border: `2px dashed ${line.dashed}`,
   }),
   ...($variant === 'player-hint' && {
-    background: 'rgba(65,101,75,.5)',
-    border: '2px dashed rgba(127,169,135,.45)',
+    background: felt.well,
+    border: `2px dashed ${line.dashed}`,
     animation: `${hintPulse} 2s ease-in-out infinite`,
   }),
-  ...($variant === 'enemy' && { background: '#54382f', border: '2px dashed #a87a6b' }),
+  ...($variant === 'enemy' && { background: foe.slot, border: `2px dashed ${foe.ring}` }),
   ...($variant === 'armed' && {
-    background: '#5f9c6d',
-    border: '1.5px solid #b8e6c0',
+    background: drop.ground,
+    border: `1.5px solid ${line.focus}`,
     '&:hover': { transform: 'scale(1.04)' },
   }),
-  ...($variant === 'bad' && { background: '#4a3630', border: '1px dashed #e08a6e' }),
-  ...($focused && { border: '1.5px solid #e6f2e8' }),
+  ...($variant === 'bad' && { background: foe.ground, border: `1px dashed ${foe.line}` }),
+  ...($focused && { border: `1.5px solid ${text.primary}` }),
   '&:hover [data-role="slot-coord"]': { opacity: 0.7 },
 }));
 
@@ -345,7 +350,7 @@ const SlotCoord = styled('span')({
   fontFamily: 'ui-monospace, Menlo, monospace',
   fontSize: 9,
   lineHeight: 1,
-  color: '#cfe0d2',
+  color: text.primary,
   opacity: 0,
   transition: 'opacity .18s ease',
 });
@@ -357,7 +362,7 @@ const SlotTip = styled('span', { shouldForwardProp: noForward })<{ $focused?: bo
     lineHeight: 1,
     fontWeight: 300,
     fontSize: $focused ? 15 : 20,
-    color: $focused ? '#e6f2e8' : '#e4f4e7',
+    color: $focused ? text.primary : text.primary,
   }),
 );
 
@@ -383,7 +388,7 @@ const CombatLine = styled('div')({
 const CombatLineRule = styled('span')({
   flex: 1,
   height: 0,
-  borderTop: '0.5px dashed #8fb896',
+  borderTop: `0.5px dashed ${text.secondary}`,
 });
 
 const EnemyBox = styled('div', { shouldForwardProp: noForward })<{
@@ -395,9 +400,9 @@ const EnemyBox = styled('div', { shouldForwardProp: noForward })<{
   left: 0,
   borderRadius: 10,
   boxSizing: 'border-box',
-  background: $targetable ? '#5c2a24' : '#43221f',
+  background: $targetable ? foe.groundHot : foe.ground,
   border: `${$targetable ? 2 : 1}px solid ${
-    $targetable ? '#f0a68f' : $highlighted ? '#f0a68f' : '#9c5340'
+    $targetable ? foe.line : $highlighted ? foe.line : foe.ring
   }`,
   overflow: 'hidden',
   display: 'flex',
@@ -414,7 +419,7 @@ const EnemyBox = styled('div', { shouldForwardProp: noForward })<{
     right: 3,
     height: 3,
     borderRadius: 1.5,
-    background: '#f0a68f',
+    background: foe.line,
     pointerEvents: 'none',
   },
   '&::after': {
@@ -457,7 +462,7 @@ const IntentBadge = styled('span')({
   placeItems: 'center',
   fontSize: 11,
   lineHeight: 1,
-  color: '#f5d9d0',
+  color: foe.text,
   '@container (max-width: 1100px)': { width: 24, height: 18, fontSize: 12 },
 });
 
@@ -470,7 +475,7 @@ const EnemyHpTrack = styled('div')({
   height: 3,
   margin: '3px 4px 0',
   borderRadius: 999,
-  background: '#6b3a30',
+  background: foe.track,
   flex: 'none',
 });
 
@@ -478,7 +483,7 @@ const EnemyHpFill = styled('div', { shouldForwardProp: noForward })<{ $pulse: bo
   ({ $pulse }) => ({
     height: '100%',
     borderRadius: 999,
-    background: '#d4614a',
+    background: status.bad,
     animation: $pulse ? `${pulse} 150ms ease 1` : 'none',
   }),
 );
@@ -488,7 +493,7 @@ const RingHighlight = styled('div')({
   top: 0,
   left: 0,
   borderRadius: 13,
-  border: '1.5px solid #ffb69c',
+  border: `1.5px solid ${foe.text}`,
   opacity: 0.8,
   pointerEvents: 'none',
   zIndex: 26,
@@ -516,8 +521,8 @@ const SidePanel = styled(Box)({
 
 const Panel = styled('div')({
   borderRadius: 10,
-  background: 'rgba(63,92,72,.55)',
-  border: '1px solid rgba(127,169,135,.4)',
+  background: felt.panelSoft,
+  border: `1px solid ${line.card}`,
   padding: '10px 11px',
   boxSizing: 'border-box',
   display: 'flex',
@@ -530,13 +535,13 @@ const KeyCap = styled('span')({
   height: 18,
   padding: '0 6px',
   borderRadius: 4,
-  border: '1px solid rgba(207,224,210,.4)',
+  border: `1px solid ${line.control}`,
   boxSizing: 'border-box',
   display: 'inline-flex',
   alignItems: 'center',
   justifyContent: 'center',
   fontSize: 10,
-  color: '#e6f2e8',
+  color: text.primary,
 });
 
 const HandRow = styled('div')({
@@ -582,8 +587,8 @@ const DebugDrawer = styled('div', { shouldForwardProp: noForward })<{ $open: boo
     right: 0,
     height: '100%',
     width: 244,
-    background: '#14161f',
-    borderLeft: '1px solid #2a2d3d',
+    background: felt.well,
+    borderLeft: `1px solid ${line.card}`,
     padding: '14px 15px',
     boxSizing: 'border-box',
     display: 'flex',
@@ -602,7 +607,7 @@ const RangeInput = styled('input')({
   width: '100%',
   height: 3,
   borderRadius: 999,
-  background: '#232532',
+  background: line.card,
   outline: 'none',
   cursor: 'pointer',
   '&::-webkit-slider-thumb': {
@@ -610,7 +615,7 @@ const RangeInput = styled('input')({
     width: 13,
     height: 13,
     borderRadius: 999,
-    background: '#9d97e0',
+    background: card.accent,
     cursor: 'pointer',
   },
   '&::-moz-range-thumb': {
@@ -618,10 +623,10 @@ const RangeInput = styled('input')({
     height: 13,
     border: 'none',
     borderRadius: 999,
-    background: '#9d97e0',
+    background: card.accent,
     cursor: 'pointer',
   },
-  '&:focus-visible': { outline: '2px solid #9d97e0', outlineOffset: 4 },
+  '&:focus-visible': { outline: `2px solid ${card.accent}`, outlineOffset: 4 },
 });
 
 const DebugButton = styled('button')({
@@ -631,14 +636,14 @@ const DebugButton = styled('button')({
   gap: 2,
   padding: '9px 13px',
   borderRadius: 10,
-  border: '1px solid rgba(207,224,210,.34)',
+  border: `1px solid ${line.control}`,
   background: 'transparent',
-  color: '#cfe0d2',
+  color: text.primary,
   fontFamily: 'inherit',
   cursor: 'pointer',
   transition: 'opacity .18s ease',
   '&:hover': { opacity: 0.72 },
-  '&:focus-visible': { outline: '2px solid #b8e6c0', outlineOffset: 2 },
+  '&:focus-visible': { outline: `2px solid ${line.focus}`, outlineOffset: 2 },
 });
 
 const Ghost = styled(CardFace)({
@@ -656,7 +661,7 @@ const Ghost = styled(CardFace)({
 const OverlayBackdrop = styled('div')({
   position: 'absolute',
   inset: 0,
-  background: 'rgba(22,36,27,.82)',
+  background: felt.scrim,
   zIndex: 150,
   display: 'grid',
   placeItems: 'center',
@@ -667,7 +672,7 @@ const OverlayBackdrop = styled('div')({
 const LogOverlayBackdrop = styled('div')({
   position: 'absolute',
   inset: 0,
-  background: 'rgba(20,22,31,.72)',
+  background: felt.scrimSoft,
   zIndex: 70,
   display: 'grid',
   placeItems: 'center',
@@ -678,7 +683,7 @@ const HandThumbTrack = styled('div')({
   display: 'none',
   height: 3,
   borderRadius: 999,
-  background: 'rgba(207,224,210,.25)',
+  background: line.card,
   overflow: 'hidden',
   '@container (max-width: 1100px)': { display: 'block' },
 });

@@ -26,6 +26,7 @@ import {
   Segmented,
   SegmentedButton,
   TagChip,
+  stacked,
 } from './styled';
 import type { Bezier, Repeat, Trigger, WorkbenchState } from './types';
 import {
@@ -99,7 +100,7 @@ function Inspector({ state, dispatch, animation, onAnimation }: InspectorProps) 
       sx={(theme) => ({
         gridArea: 'inspector',
         borderLeft: `1px solid ${theme.shell.border.subtle}`,
-        [theme.breakpoints.down(900)]: {
+        [stacked(theme)]: {
           borderLeft: 'none',
           borderTop: `1px solid ${theme.shell.border.subtle}`,
           borderRadius: `${theme.shape.borderRadius * 1.75}px ${

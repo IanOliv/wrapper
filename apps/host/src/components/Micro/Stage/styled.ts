@@ -2,7 +2,10 @@ import Box from '@mui/material/Box';
 // `styled` from @mui/material/styles (not @mui/system) so `theme.shell` is typed
 import { styled } from '@mui/material/styles';
 
-/** Main area | side column. Below 768px the column drops under the main area. */
+/**
+ * Main area | side column. When the module's own box (not the viewport: the rail
+ * takes its share) is narrower than `panelSplit`, the column drops under the main area.
+ */
 export const Columns = styled(Box)(({ theme }) => ({
   display: 'grid',
   gridTemplateColumns: 'minmax(0, 1fr) 296px',
@@ -16,7 +19,7 @@ export const Columns = styled(Box)(({ theme }) => ({
   minHeight: 480,
   maxWidth: theme.shell.layout.contentMax,
   marginInline: 'auto',
-  [theme.breakpoints.down('md')]: {
+  [`@container (width < ${theme.shell.layout.panelSplit}px)`]: {
     gridTemplateColumns: 'minmax(0, 1fr)',
     gridTemplateRows: '280px auto 200px',
     gridTemplateAreas: `

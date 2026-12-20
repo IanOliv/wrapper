@@ -20,9 +20,12 @@ const ambiant = keyframes`
 
 const loops: Record<string, string> = { breathing, ambiant };
 
+/** The module's own box: the playground's query measures it, not the viewport. */
+const Module = styled(Box)({ height: '100%', containerType: 'inline-size' });
+
 /**
- * Stage | controls, the deck-development layout in miniature. Under 768px the
- * controls follow the stage and the page scrolls.
+ * Stage | controls, the deck-development layout in miniature. When the module
+ * is narrower than `panelSplit` the controls follow the stage and the page scrolls.
  */
 const Playground = styled(Box)(({ theme }) => ({
   display: 'grid',
@@ -32,7 +35,7 @@ const Playground = styled(Box)(({ theme }) => ({
   borderRadius: theme.shape.borderRadius,
   border: `1px solid ${theme.shell.border.subtle}`,
   overflow: 'hidden',
-  [theme.breakpoints.down('md')]: {
+  [`@container (width < ${theme.shell.layout.panelSplit}px)`]: {
     gridTemplateColumns: 'minmax(0, 1fr)',
     gridTemplateRows: 'auto auto',
     height: 'auto',
@@ -57,7 +60,7 @@ const Controls = styled(Box)(({ theme }) => ({
   overflowY: 'auto',
   backgroundColor: workbench(theme).panel,
   borderLeft: `1px solid ${theme.shell.border.subtle}`,
-  [theme.breakpoints.down('md')]: {
+  [`@container (width < ${theme.shell.layout.panelSplit}px)`]: {
     borderLeft: 'none',
     borderTop: `1px solid ${theme.shell.border.subtle}`,
   },
@@ -120,4 +123,4 @@ const SpawnButton = styled(ButtonBase)(({ theme }) => ({
   },
 }));
 
-export { CardFace, CardSlot, Controls, Playground, SpawnButton, Stage };
+export { CardFace, CardSlot, Controls, Module, Playground, SpawnButton, Stage };

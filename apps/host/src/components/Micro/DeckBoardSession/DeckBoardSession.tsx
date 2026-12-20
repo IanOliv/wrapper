@@ -28,13 +28,15 @@ function DeckBoardSession(props: DeckBoardSessionProps) {
   return (
     <Root
       tabIndex={0}
+      data-board-root
       onKeyDown={view.onKey}
       ref={view.refs.rootRef}
       style={{
         gridTemplateColumns: view.cols,
         gridTemplateRows: view.rows,
         // the root is its own container, so its own padding can't ride a container query
-        ...(view.narrow && { padding: NARROW_PAD, minHeight: 0 }),
+        // narrow: the page scrolls instead of the board fitting the main's height
+        ...(view.narrow && { padding: NARROW_PAD, height: 'auto' }),
       }}
     >
       <Hud view={view} />

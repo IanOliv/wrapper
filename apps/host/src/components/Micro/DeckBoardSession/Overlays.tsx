@@ -9,6 +9,7 @@ import {
   PLabel,
   Panel,
 } from './styled';
+import { card, felt, foe, text } from './tokens';
 import type { DeckBoardView } from './view';
 
 interface OverlaysProps {
@@ -43,13 +44,13 @@ function Overlays({ view }: OverlaysProps) {
               markerHeight={6}
               orient="auto"
             >
-              <path d="M 0 1 L 7 4 L 0 7 z" fill="#f0a68f" />
+              <path d="M 0 1 L 7 4 L 0 7 z" fill={foe.line} />
             </marker>
           </defs>
           <path
             d={`M ${a.x1} ${a.y1} C ${a.x1} ${a.y2}, ${a.x2} ${a.y1}, ${a.x2} ${a.y2}`}
             fill="none"
-            stroke="#f0a68f"
+            stroke={foe.line}
             strokeWidth={1}
             strokeDasharray="4 4"
             markerEnd="url(#dbs-arrow)"
@@ -61,7 +62,7 @@ function Overlays({ view }: OverlaysProps) {
         <GhostBox
           key={g.id}
           ref={view.refs.ghostRef}
-          $stripe="#9d97e0"
+          $stripe={card.accent}
           style={{ width: view.cardW, height: view.cardH }}
         >
           <CostBadge>{g.cost}</CostBadge>
@@ -89,7 +90,7 @@ function Overlays({ view }: OverlaysProps) {
               <span style={{ fontSize: 22, letterSpacing: '.09em', color: view.over.fg }}>
                 {view.over.title}
               </span>
-              <span style={{ fontSize: 11, color: '#cfe0d2' }}>{view.over.sub}</span>
+              <span style={{ fontSize: 11, color: text.primary }}>{view.over.sub}</span>
             </div>
             <Panel style={{ width: '100%' }}>
               <PLabel>Últimas ações</PLabel>
@@ -141,12 +142,12 @@ function Overlays({ view }: OverlaysProps) {
 
       {view.logOpen && (
         <LogOverlayBackdrop onClick={view.onToggleLog}>
-          <Panel style={{ width: 320, maxHeight: '70%', background: '#3f5c48', gap: 10 }}>
+          <Panel style={{ width: 320, maxHeight: '70%', background: felt.panel, gap: 10 }}>
             <div
               style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}
             >
               <PLabel>Log · turno {view.turn}</PLabel>
-              <span style={{ fontSize: 9, color: '#8fb896' }}>clique para fechar</span>
+              <span style={{ fontSize: 9, color: text.secondary }}>clique para fechar</span>
             </div>
             <div
               style={{
@@ -160,7 +161,7 @@ function Overlays({ view }: OverlaysProps) {
               {view.logAll.map((l) => (
                 <span
                   key={l.key}
-                  style={{ fontSize: 11, lineHeight: 1.35, color: '#e6f2e8', flex: 'none' }}
+                  style={{ fontSize: 11, lineHeight: 1.35, color: text.primary, flex: 'none' }}
                 >
                   {l.text}
                 </span>

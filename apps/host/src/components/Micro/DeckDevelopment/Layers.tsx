@@ -19,7 +19,15 @@ import { FlexBox } from '@/components/styled';
 import { layerPresets } from './animations';
 import { childrenOf, groupLayers } from './model';
 import type { Action } from './reducer';
-import { GroupLabel, LayerRow, Panel, PanelHeader, PanelTitle, PresetChip } from './styled';
+import {
+  GroupLabel,
+  LayerRow,
+  Panel,
+  PanelHeader,
+  PanelTitle,
+  PresetChip,
+  RowButton,
+} from './styled';
 import type { Layer, WorkbenchState } from './types';
 
 interface LayersProps {
@@ -51,92 +59,67 @@ function Layers({ state, dispatch }: LayersProps) {
 
     return (
       <Box key={layer.id}>
-        <LayerRow
-          selected={selected}
-          depth={depth}
-          onClick={(event) => select(event, layer.id)}
-          aria-pressed={selected}
-        >
+        <LayerRow selected={selected} depth={depth}>
           {isGroup ? (
-            <Box
-              component="span"
-              role="button"
-              tabIndex={-1}
+            <RowButton
               aria-label={layer.collapsed ? 'Expand group' : 'Collapse group'}
-              onClick={(event) => {
-                event.stopPropagation();
-                dispatch({ type: 'toggle-collapsed', id: layer.id });
-              }}
-              sx={{ display: 'grid', placeItems: 'center', flexShrink: 0, cursor: 'pointer' }}
+              aria-expanded={!layer.collapsed}
+              onClick={() => dispatch({ type: 'toggle-collapsed', id: layer.id })}
+              sx={{ width: 12 }}
             >
               {layer.collapsed ? <CaretRight size={12} /> : <CaretDown size={12} />}
-            </Box>
+            </RowButton>
           ) : (
             <Box component="span" sx={{ width: 12, flexShrink: 0 }} />
           )}
 
-          {isGroup ? (
-            <StackSimple size={14} weight={selected ? 'fill' : 'regular'} />
-          ) : (
-            <Rectangle size={14} weight={selected ? 'fill' : 'regular'} />
-          )}
-
-          <Box
-            component="span"
-            sx={{
-              flex: 1,
-              minWidth: 0,
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-            }}
+          <RowButton
+            aria-pressed={selected}
+            onClick={(event) => select(event, layer.id)}
+            sx={{ flex: 1, justifyContent: 'flex-start' }}
           >
-            {layer.name}
-          </Box>
+            {isGroup ? (
+              <StackSimple size={14} weight={selected ? 'fill' : 'regular'} />
+            ) : (
+              <Rectangle size={14} weight={selected ? 'fill' : 'regular'} />
+            )}
+
+            <Box
+              component="span"
+              sx={{
+                flex: 1,
+                minWidth: 0,
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {layer.name}
+            </Box>
+          </RowButton>
 
           {/* Solo before the eye: it is the stronger statement of the two. */}
           <Tooltip title={layer.solo ? 'Unsolo' : 'Solo'} arrow>
-            <Box
-              component="span"
-              role="button"
-              tabIndex={-1}
+            <RowButton
               aria-label={layer.solo ? 'Unsolo layer' : 'Solo layer'}
-              onClick={(event) => {
-                event.stopPropagation();
-                dispatch({ type: 'toggle-solo', id: layer.id });
-              }}
+              aria-pressed={layer.solo}
+              onClick={() => dispatch({ type: 'toggle-solo', id: layer.id })}
               sx={{
-                display: 'grid',
-                placeItems: 'center',
-                flexShrink: 0,
-                cursor: 'pointer',
                 color: (theme) =>
                   layer.solo ? theme.palette.warning.main : theme.palette.text.disabled,
               }}
             >
               <Circle size={11} weight={layer.solo ? 'fill' : 'regular'} />
-            </Box>
+            </RowButton>
           </Tooltip>
 
-          <Box
-            component="span"
-            role="button"
-            tabIndex={-1}
+          <RowButton
             aria-label={layer.hidden ? 'Show layer' : 'Hide layer'}
-            onClick={(event) => {
-              event.stopPropagation();
-              dispatch({ type: 'toggle-hidden', id: layer.id });
-            }}
-            sx={{
-              display: 'grid',
-              placeItems: 'center',
-              flexShrink: 0,
-              cursor: 'pointer',
-              opacity: soloing && !layer.solo ? 0.4 : 1,
-            }}
+            onClick={() => dispatch({ type: 'toggle-hidden', id: layer.id })}
+            sx={{ opacity: soloing && !layer.solo ? 0.4 : 1 }}
           >
             {layer.hidden ? <EyeSlash size={13} /> : <Eye size={13} />}
-          </Box>
+          </RowButton>
         </LayerRow>
 
         {!layer.collapsed && children.map((child) => renderRow(child, depth + 1))}

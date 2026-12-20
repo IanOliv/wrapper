@@ -2,12 +2,13 @@ import { KeyboardEvent, PointerEvent, useEffect, useReducer, useRef } from 'reac
 
 import { runLunge } from './attack';
 import { DeckBoardAudio, SfxName } from './audio';
-import { CARD_H, CARD_W, COLS, GAP, NARROW, NARROW_PAD, ROWS } from './constants';
+import { CARD_H, CARD_W, COLS, FIT_CHROME, GAP, NARROW, NARROW_PAD, ROWS } from './constants';
 import { faceOf } from './face';
 import { FlipTimers, flipMove } from './flip';
 import { inReach, isEnemyZone, rc, slotId, slotIds, slotXY } from './geometry';
 import { phaseOf } from './phase';
 import reducer, { createInitialCards, createInitialEnemies, createInitialState } from './reducer';
+import { status } from './tokens';
 import type { DeckBoardState, DeckBoardTunables, Enemy, FloatEntity, SlotId } from './types';
 import { canDrop, validate } from './validate';
 
@@ -62,12 +63,12 @@ function useDeckBoardSession(tunables: DeckBoardTunables = {}) {
 
     if (!el || !window.ResizeObserver) return undefined;
 
-    const ro = new ResizeObserver(() =>
-      dispatch({ type: 'patch', value: { width: el.clientWidth } }),
-    );
+    const measure = () =>
+      dispatch({ type: 'patch', value: { width: el.clientWidth, height: el.clientHeight } });
+    const ro = new ResizeObserver(measure);
 
     ro.observe(el);
-    dispatch({ type: 'patch', value: { width: el.clientWidth } });
+    measure();
 
     return () => ro.disconnect();
   }, []);
@@ -116,7 +117,14 @@ function useDeckBoardSession(tunables: DeckBoardTunables = {}) {
     state.width && state.width <= NARROW
       ? (state.width - 2 * NARROW_PAD - 2) / (COLS * CARD_W + ((COLS - 1) * GAP) / 0.55)
       : Infinity;
-  const scale = Math.max(0.2, Math.min(state.scale, fit));
+  // On a wide box the root fills the main's height (no page scroll), so the board
+  // shrinks until HUD, board, enemy-turn banner and hand all fit inside it. The
+  // root's height comes from the shell, never from its content: no feedback loop.
+  const fitH =
+    state.width && state.width > NARROW && state.height
+      ? (state.height - FIT_CHROME) / (ROWS * CARD_W * 0.75 + ((ROWS - 1) * GAP) / 0.55 + CARD_H)
+      : Infinity;
+  const scale = Math.max(0.2, Math.min(state.scale, fit, fitH));
   const cardW = Math.round(CARD_W * scale);
   const cardH = Math.round(CARD_H * scale);
   const slotW = cardW;
@@ -214,7 +222,7 @@ function useDeckBoardSession(tunables: DeckBoardTunables = {}) {
 
     sfx('damage');
     if (hitFoe) {
-      addFloat(slotId(hitFoe.row, hitFoe.col), '-' + atk, '#ff9b7d');
+      addFloat(slotId(hitFoe.row, hitFoe.col), '-' + atk, status.bad);
       idsRef.current.log += 1;
       dispatch({
         type: 'attack-mark-damaged',
@@ -487,6 +495,18 @@ function useDeckBoardSession(tunables: DeckBoardTunables = {}) {
 
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
     const k = e.key;
+    // Enter/Space belong to a focused control (HUD button, card), arrows to a
+    // form field (debug ranges); otherwise they are the board's shortcuts
+    const target = e.target as HTMLElement;
+    const own = (selector: string) => target !== e.currentTarget && !!target.closest(selector);
+
+    if (
+      (k === 'Enter' || k === ' ') &&
+      own('button, input, select, textarea, [role="button"]:not([aria-disabled="true"])')
+    ) {
+      return;
+    }
+    if (k.startsWith('Arrow') && own('input, select, textarea')) return;
 
     if (k === 'Escape') {
       if (state.enemyTurn) {

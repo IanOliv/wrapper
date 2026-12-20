@@ -424,16 +424,20 @@ function Timeline({ state, dispatch, onCopy, copied, compact }: TimelineProps) {
                 {row.kind === 'layer' ? (
                   <>
                     <Box
-                      component="span"
-                      role="button"
-                      tabIndex={-1}
+                      component="button"
+                      type="button"
                       aria-label={row.layer.collapsed ? 'Expand' : 'Collapse'}
+                      aria-expanded={!row.layer.collapsed}
                       onClick={() => dispatch({ type: 'toggle-collapsed', id: row.layer.id })}
                       sx={{
                         display: 'grid',
                         placeItems: 'center',
                         cursor: 'pointer',
                         flexShrink: 0,
+                        p: 0,
+                        border: 0,
+                        background: 'none',
+                        color: 'inherit',
                       }}
                     >
                       {row.layer.collapsed ? <CaretRight size={11} /> : <CaretDown size={11} />}
@@ -589,6 +593,28 @@ function Timeline({ state, dispatch, onCopy, copied, compact }: TimelineProps) {
                         role="button"
                         tabIndex={0}
                         aria-label={`${row.label} key at ${key.t.toFixed(2)}s`}
+                        aria-pressed={isSelected}
+                        // Enter/Space select; arrows move by a frame (Shift: ten)
+                        onKeyDown={(event) => {
+                          const additive = event.shiftKey || event.metaKey || event.ctrlKey;
+
+                          if (event.key === 'Enter' || event.key === ' ') {
+                            dispatch({ type: 'select-keys', ids: [key.id], additive });
+                          } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+                            const frames =
+                              (event.shiftKey ? 10 : 1) * (event.key === 'ArrowLeft' ? -1 : 1);
+
+                            dispatch({
+                              type: 'move-keys',
+                              ids: isSelected ? selection.keyIds : [key.id],
+                              delta: frames / 60,
+                            });
+                          } else return;
+
+                          // Space would also toggle playback in the workbench's window listener
+                          event.preventDefault();
+                          event.stopPropagation();
+                        }}
                         onPointerDown={(event) => {
                           event.stopPropagation();
 

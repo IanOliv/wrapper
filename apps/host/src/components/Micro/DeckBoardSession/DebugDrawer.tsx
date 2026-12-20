@@ -3,6 +3,7 @@ import { ChangeEvent } from 'react';
 import { Crosshair } from '@phosphor-icons/react';
 
 import { DebugDrawer as Drawer, RangeInput } from './styled';
+import { card, line, text } from './tokens';
 import type { DeckBoardView } from './view';
 
 interface DebugDrawerProps {
@@ -32,9 +33,13 @@ function RangeRow({ label, value, min, max, step, current, onChange }: RangeRowP
           marginTop: 4,
         }}
       >
-        <span style={{ fontSize: 10, color: '#b2b6ca' }}>{label}</span>
+        <span style={{ fontSize: 10, color: text.secondary }}>{label}</span>
         <span
-          style={{ fontFamily: 'ui-monospace, Menlo, monospace', fontSize: 10, color: '#e9e9ed' }}
+          style={{
+            fontFamily: 'ui-monospace, Menlo, monospace',
+            fontSize: 10,
+            color: text.primary,
+          }}
         >
           {value}
         </span>
@@ -50,13 +55,13 @@ function DebugDrawer({ view }: DebugDrawerProps) {
   return (
     <Drawer $open={view.debugOpen}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-        <Crosshair size={14} color="#9d97e0" />
+        <Crosshair size={14} color={card.accent} />
         <span
           style={{
             fontSize: 10,
             letterSpacing: '.12em',
             textTransform: 'uppercase',
-            color: '#75798c',
+            color: text.secondary,
           }}
         >
           Where is
@@ -66,7 +71,7 @@ function DebugDrawer({ view }: DebugDrawerProps) {
             marginLeft: 'auto',
             fontFamily: 'ui-monospace, Menlo, monospace',
             fontSize: 10,
-            color: '#595d6c',
+            color: text.secondary,
           }}
         >
           D
@@ -92,7 +97,7 @@ function DebugDrawer({ view }: DebugDrawerProps) {
               style={{
                 fontFamily: 'ui-monospace, Menlo, monospace',
                 fontSize: 10,
-                color: '#9397ab',
+                color: text.secondary,
                 width: 32,
                 flex: 'none',
               }}
@@ -119,7 +124,7 @@ function DebugDrawer({ view }: DebugDrawerProps) {
                 marginLeft: 'auto',
                 fontFamily: 'ui-monospace, Menlo, monospace',
                 fontSize: 9,
-                color: '#595d6c',
+                color: text.secondary,
               }}
             >
               {r.at}
@@ -130,7 +135,7 @@ function DebugDrawer({ view }: DebugDrawerProps) {
 
       <div
         style={{
-          borderTop: '1px solid #232532',
+          borderTop: `1px solid ${line.card}`,
           paddingTop: 10,
           display: 'flex',
           flexDirection: 'column',
@@ -208,19 +213,19 @@ function DebugDrawer({ view }: DebugDrawerProps) {
             type="checkbox"
             checked={view.isDebug}
             onChange={(e) => view.onIsDebug(e.target.checked)}
-            style={{ width: 13, height: 13, accentColor: '#9d97e0', cursor: 'pointer' }}
+            style={{ width: 13, height: 13, accentColor: card.accent, cursor: 'pointer' }}
           />
-          <span style={{ fontSize: 10, color: '#b2b6ca' }}>is debug</span>
+          <span style={{ fontSize: 10, color: text.secondary }}>is debug</span>
         </label>
       </div>
 
       <div
         style={{
-          borderTop: '1px solid #232532',
+          borderTop: `1px solid ${line.card}`,
           paddingTop: 9,
           fontSize: 9,
           lineHeight: 1.55,
-          color: '#595d6c',
+          color: text.secondary,
           flex: 'none',
         }}
       >

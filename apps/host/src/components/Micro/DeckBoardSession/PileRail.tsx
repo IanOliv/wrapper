@@ -1,4 +1,6 @@
+import { pressable } from './press';
 import { CardFace, DesktopOnly, PLabel, Rail, Slot, SlotTip } from './styled';
+import { card, text } from './tokens';
 import type { DeckBoardView } from './view';
 
 interface PileRailProps {
@@ -14,6 +16,7 @@ function PileRail({ view }: PileRailProps) {
       </DesktopOnly>
 
       <div
+        {...pressable(`Comprar carta, ${view.pileCount} na pilha`, view.onDraw)}
         onClick={view.onDraw}
         style={{
           display: 'flex',
@@ -28,16 +31,22 @@ function PileRail({ view }: PileRailProps) {
           style={{ width: view.cardW, height: view.cardH, padding: 9 }}
         >
           <div
-            style={{ width: '100%', height: '100%', borderRadius: 6, border: '1px solid #4b4780' }}
+            style={{
+              width: '100%',
+              height: '100%',
+              borderRadius: 6,
+              border: `1px solid ${card.ring}`,
+            }}
           />
         </CardFace>
-        <div style={{ fontSize: 12, color: '#cfe0d2' }}>Compra · {view.pileCount}</div>
+        <div style={{ fontSize: 12, color: text.primary }}>Compra · {view.pileCount}</div>
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 9 }}>
         <Slot
           $variant={view.discardArmed ? 'armed' : 'player'}
           $focused={false}
+          {...pressable(`Descarte, ${view.discardCount} cartas`, view.onDiscard)}
           onClick={view.onDiscard ?? undefined}
           style={{
             width: view.cardW,
@@ -55,8 +64,8 @@ function PileRail({ view }: PileRailProps) {
                 left: 0,
                 width: view.cardW,
                 height: view.cardH,
-                borderColor: '#4b4780',
-                background: '#262444',
+                borderColor: card.ring,
+                background: card.ground,
                 padding: 9,
               }}
             >
@@ -65,15 +74,15 @@ function PileRail({ view }: PileRailProps) {
                   width: '100%',
                   height: '100%',
                   borderRadius: 6,
-                  border: '1px solid #4b4780',
+                  border: `1px solid ${card.ring}`,
                 }}
               />
             </CardFace>
           ))}
           {view.discardArmed && <SlotTip>+</SlotTip>}
         </Slot>
-        <div style={{ fontSize: 12, color: '#a8c4ad' }}>Descarte · {view.discardCount}</div>
-        <div style={{ fontSize: 10, color: '#8fb896' }}>{view.discardName}</div>
+        <div style={{ fontSize: 12, color: text.secondary }}>Descarte · {view.discardCount}</div>
+        <div style={{ fontSize: 10, color: text.secondary }}>{view.discardName}</div>
       </div>
     </Rail>
   );
