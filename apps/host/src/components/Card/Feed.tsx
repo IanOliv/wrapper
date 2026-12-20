@@ -120,8 +120,7 @@ function Feed() {
         variants={{ shown: { transition: { staggerChildren: theme.shell.motion.stagger } } }}
         sx={{
           display: 'grid',
-          gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' },
-          '@media (min-width:1100px)': { gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' },
+          gridTemplateColumns: 'repeat(auto-fill, minmax(min(320px, 100%), 1fr))',
           gap: { xs: 2, md: 3 },
         }}
       >

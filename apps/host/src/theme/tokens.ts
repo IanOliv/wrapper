@@ -38,7 +38,7 @@ const bottomBar = 64;
 // Reading width for a page that is a column of content (feed, account, forms).
 // A module that *is* the page (map, board) ignores it.
 const content = {
-  max: 1280,
+  max: 1600,
   narrow: 960,
 } as const;
 

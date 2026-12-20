@@ -12,6 +12,7 @@ enum Pages {
   DeckDevelopment,
   Stage,
   Profile,
+  ChangePassword,
   Login,
   Register,
   CardDetail,
