@@ -1,4 +1,4 @@
-import { ChatTeardropDots, Circle } from '@phosphor-icons/react';
+import { ChatTeardropDots, Circle, ToggleRight } from '@phosphor-icons/react';
 import type { Icon } from '@phosphor-icons/react';
 
 // Icons are React components, not JSON-serializable — a manifest entry names
@@ -6,6 +6,7 @@ import type { Icon } from '@phosphor-icons/react';
 // a remote's `nav.icon` wants to use.
 const ICONS: Record<string, Icon> = {
   ChatTeardropDots,
+  ToggleRight,
 };
 
 function resolveIcon(name?: string): Icon {
