@@ -31,3 +31,6 @@ dist-ssr
 .env.vercel
 .vercel
 .env*
+
+# Wrangler local state
+.wrangler

@@ -1,0 +1,76 @@
+# Deploy of remotes-manifest/ to Cloudflare Workers (remotes-manifest/wrangler.jsonc).
+# Static files only, no build. Runs only when remotes-manifest/** changes.
+# - pull_request: `wrangler versions upload` + PR comment with the preview URL.
+# - push on main: `wrangler deploy` (production).
+name: remotes-manifest
+
+on:
+  pull_request:
+    paths: ['remotes-manifest/**', '.github/workflows/remotes-manifest.yml']
+  push:
+    branches: [main]
+    paths: ['remotes-manifest/**', '.github/workflows/remotes-manifest.yml']
+
+concurrency:
+  group: remotes-manifest-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: ${{ github.event_name == 'pull_request' && 'preview' || 'production' }}
+    # Forks and dependabot get no secrets: nothing to do there (static JSON, no build).
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Validate manifest JSON
+        run: node -e "JSON.parse(require('fs').readFileSync('remotes-manifest/remotes.manifest.json','utf8'))"
+
+      # Run from the repo root with --config so the action installs wrangler
+      # in the root, not inside the served assets directory.
+      - name: Deploy (production)
+        if: github.event_name != 'pull_request'
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          packageManager: npm
+          wranglerVersion: 4.176.0
+          command: deploy --config remotes-manifest/wrangler.jsonc
+
+      - name: Upload preview version
+        id: preview
+        if: github.event_name == 'pull_request'
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          packageManager: npm
+          wranglerVersion: 4.176.0
+          command: versions upload --config remotes-manifest/wrangler.jsonc
+
+      - name: Comment preview URL
+        if: steps.preview.outputs.deployment-url != ''
+        uses: actions/github-script@v9
+        env:
+          PREVIEW_URL: ${{ steps.preview.outputs.deployment-url }}
+        with:
+          script: |
+            const marker = '<!-- cf-preview:remotes-manifest -->';
+            const body = `${marker}\nPreview (remotes-manifest): ${process.env.PREVIEW_URL}/remotes.manifest.json\nCommit: ${context.payload.pull_request.head.sha}`;
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number });
+            const old = comments.find((c) => c.body?.includes(marker));
+            if (old) await github.rest.issues.updateComment({ owner, repo, comment_id: old.id, body });
+            else await github.rest.issues.createComment({ owner, repo, issue_number, body });

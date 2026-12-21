@@ -1,0 +1,10 @@
+// Remotes manifest served by Cloudflare Workers Static Assets.
+// Deployed by .github/workflows/remotes-manifest.yml (paths: remotes-manifest/**).
+// Headers (CORS *, no-store) live in _headers; config files are kept out by .assetsignore.
+{
+  "name": "wrapper-remotes-manifest",
+  "compatibility_date": "2026-12-20",
+  "workers_dev": true,
+  "preview_urls": true,
+  "assets": { "directory": "." }
+}
