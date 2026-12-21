@@ -25,6 +25,7 @@ function entryToRoute(entry: RemoteManifestEntry): PathRouteCustomProps {
     group: asNavGroup(entry.nav.group),
     description: entry.nav.description,
     aliases: entry.nav.aliases,
+    fullBleed: entry.nav.fullBleed === true,
   };
 }
 
