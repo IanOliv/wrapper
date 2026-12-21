@@ -3,6 +3,7 @@ import {
   Camera,
   Cards,
   Columns,
+  Key,
   SignIn,
   SlidersHorizontal,
   Stack,
@@ -113,6 +114,18 @@ const routes: Routes = {
     group: NavGroup.Account,
     description: 'One shell. Every module.',
     aliases: ['login', 'log in', 'sign on', 'auth'],
+    chromeless: true,
+  },
+  // A detail of Profile (linked from there), not a nav peer.
+  [Pages.ChangePassword]: {
+    component: asyncComponentLoader(() => import('@/pages/ChangePassword')),
+    path: '/change-password',
+    title: 'Change password',
+    icon: Key,
+    group: NavGroup.Hidden,
+    paletteGroup: 'Account',
+    description: 'Update your account password',
+    aliases: ['password', 'change password', 'reset password', 'security', 'credentials'],
   },
   // Register is a link inside Login, not a peer.
   [Pages.Register]: {
@@ -123,6 +136,7 @@ const routes: Routes = {
     group: NavGroup.Hidden,
     paletteGroup: 'Account',
     aliases: ['register', 'sign up', 'signup', 'join'],
+    chromeless: true,
   },
   // A detail state of the feed, reached by tapping a card. The title is what the
   // header reads — you are still in Cards, so it says Cards.

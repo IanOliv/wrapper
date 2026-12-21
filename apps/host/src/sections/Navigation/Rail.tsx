@@ -14,7 +14,7 @@ import useRail from '@/store/rail';
 import RailItem from './RailItem';
 import { RailSurface, RailToggle } from './styled';
 
-// Desktop ≥ 900px: a 72px icon rail, expandable to 232px and pinnable.
+// Desktop ≥ 768px: a 72px icon rail, expandable to 232px and pinnable.
 // Never a modal drawer — a host app should not dim itself to let you navigate.
 function Rail() {
   const [isExpanded, railActions] = useRail();

@@ -58,7 +58,18 @@ interface ProfileResponse {
   };
 }
 
+interface ChangePasswordInput {
+  currentPassword: string;
+  newPassword: string;
+}
+
+interface ChangePasswordResponse {
+  success: true;
+}
+
 export type {
+  ChangePasswordInput,
+  ChangePasswordResponse,
   AuthPermission,
   AuthProfile,
   AuthUser,

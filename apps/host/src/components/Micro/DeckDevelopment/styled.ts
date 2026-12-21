@@ -13,7 +13,7 @@ const TIMELINE_BAND = 'clamp(200px, 34%, 340px)';
 
 /**
  * The body: Layers | Stage | Inspector, with the timeline spanning the stage and
- * inspector beneath. Under 900px the columns stack and the inspector becomes a
+ * inspector beneath. Under 900px (its own breakpoint, wider than the shell md) the columns stack and the inspector becomes a
  * bottom sheet.
  */
 const Workbench = styled(Box)(({ theme }) => ({
@@ -33,16 +33,25 @@ const Workbench = styled(Box)(({ theme }) => ({
     "layers stage inspector"
     "layers timeline timeline"
   `,
+  // Below 1200px the inspector runs the full height: under the stage alone it
+  // was a 300px sliver at 1024×768 with its buttons scrolled out of sight.
+  [theme.breakpoints.between(900, 'lg')]: {
+    gridTemplateAreas: `
+      "layers stage inspector"
+      "layers timeline inspector"
+    `,
+  },
   borderRadius: theme.shape.borderRadius,
   border: `1px solid ${theme.shell.border.subtle}`,
   overflow: 'hidden',
-  [theme.breakpoints.down('md')]: {
+  [theme.breakpoints.down(900)]: {
     // A phone cannot show all four regions at once; here the page does scroll,
     // with the inspector as a bottom sheet.
     height: 'auto',
     maxHeight: 'none',
     gridTemplateColumns: '1fr',
-    gridTemplateRows: 'auto minmax(320px, 1fr) auto 60vh',
+    // the timeline gets a band of its own; `auto` collapsed it under its rows
+    gridTemplateRows: 'auto minmax(320px, 1fr) 280px 60vh',
     gridTemplateAreas: `
       "layers"
       "stage"
@@ -98,7 +107,7 @@ const StageGround = styled(Box, {
   backgroundColor: theme.palette.background.default,
   backgroundImage: grid ? `radial-gradient(${workbench(theme).dot} 1px, transparent 1px)` : 'none',
   backgroundSize: '18px 18px',
-  [theme.breakpoints.down('md')]: { minHeight: 320 },
+  [theme.breakpoints.down(900)]: { minHeight: 320 },
 }));
 
 /** Toolbar and toggle rows are in flow, so a narrow stage reflows them. */

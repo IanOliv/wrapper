@@ -12,6 +12,7 @@ import Typography from '@mui/material/Typography';
 
 import {
   EnvelopeSimple,
+  Key,
   ShieldCheck,
   ShieldWarning,
   SignOut,
@@ -169,9 +170,18 @@ function Item() {
 
       <Button
         color="inherit"
+        startIcon={<Key size={16} />}
+        onClick={() => navigate(routes[Pages.ChangePassword].path)}
+        sx={{ mt: 4, display: 'flex' }}
+      >
+        Change password
+      </Button>
+
+      <Button
+        color="inherit"
         startIcon={<SignOut size={16} />}
         onClick={handleSignOut}
-        sx={{ mt: 4 }}
+        sx={{ mt: 1, display: 'flex' }}
       >
         Sign out
       </Button>

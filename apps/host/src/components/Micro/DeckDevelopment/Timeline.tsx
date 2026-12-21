@@ -221,6 +221,8 @@ function Timeline({ state, dispatch, onCopy, copied, compact }: TimelineProps) {
           height: Math.abs(drag.y - drag.startY),
         }
       : null;
+  // a phone has ~200px of track: a narrower gutter and every other label
+  const gutter = compact ? 104 : GUTTER;
   const ticks = Array.from({ length: 11 }, (_, index) => (index / 10) * doc.duration);
 
   return (
@@ -240,10 +242,12 @@ function Timeline({ state, dispatch, onCopy, copied, compact }: TimelineProps) {
       {/* Transport */}
       <FlexBox
         sx={(theme) => ({
-          height: 40,
+          // wraps to two rows on a phone instead of spilling onto the ruler
+          minHeight: 40,
+          flexShrink: 0,
           alignItems: 'center',
           gap: 1,
-          padding: '0 12px',
+          padding: '6px 12px',
           flexWrap: 'wrap',
           borderBottom: `1px solid ${theme.shell.border.subtle}`,
         })}
@@ -331,7 +335,7 @@ function Timeline({ state, dispatch, onCopy, copied, compact }: TimelineProps) {
         <Box
           sx={{
             display: 'grid',
-            gridTemplateColumns: `${GUTTER}px 1fr`,
+            gridTemplateColumns: `${gutter}px 1fr`,
             minWidth: 0,
             flexShrink: 0,
           }}
@@ -370,9 +374,16 @@ function Timeline({ state, dispatch, onCopy, copied, compact }: TimelineProps) {
                   })}
                 />
                 <Readout
-                  sx={{ position: 'absolute', top: 5, left: 4, fontSize: 9, pointerEvents: 'none' }}
+                  sx={{
+                    position: 'absolute',
+                    top: 5,
+                    // the last label sits inside the track instead of past its edge
+                    ...(index === ticks.length - 1 ? { right: 4 } : { left: 4 }),
+                    fontSize: 9,
+                    pointerEvents: 'none',
+                  }}
                 >
-                  {t.toFixed(1)}
+                  {compact && index % 2 ? '' : t.toFixed(1)}
                 </Readout>
               </Box>
             ))}
@@ -382,7 +393,7 @@ function Timeline({ state, dispatch, onCopy, copied, compact }: TimelineProps) {
         <Box
           sx={{
             display: 'grid',
-            gridTemplateColumns: `${GUTTER}px 1fr`,
+            gridTemplateColumns: `${gutter}px 1fr`,
             // one row that stretches to the band when the document is small and
             // grows past it when there are more tracks than fit
             gridTemplateRows: 'minmax(min-content, 1fr)',
@@ -646,7 +657,7 @@ function Timeline({ state, dispatch, onCopy, copied, compact }: TimelineProps) {
         <Box
           sx={{
             position: 'absolute',
-            left: GUTTER,
+            left: gutter,
             right: 0,
             top: 0,
             bottom: 0,

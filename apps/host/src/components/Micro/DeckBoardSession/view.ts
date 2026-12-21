@@ -150,7 +150,7 @@ function buildView(session: Session) {
     ? { ...faceOf(pvCard.id), foe: false }
     : null;
 
-  const STEP = Math.round((66 * state.scale) / 0.55);
+  const STEP = Math.round((66 * geometry.scale) / 0.55);
   const mid = (hand.length - 1) / 2;
   const per = hand.length > 1 ? ARC / (hand.length - 1) : 0;
   const pct = Math.round((100 * state.hp) / state.maxHp);

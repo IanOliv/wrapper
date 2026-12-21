@@ -36,7 +36,9 @@ function BottomBar() {
               aria-current={active ? 'page' : undefined}
             >
               {active && <ActiveRule orientation="horizontal" layoutId="bottom-active-rule" />}
-              <Icon size={22} weight={active ? 'fill' : 'regular'} />
+              <span className="nav-pill">
+                <Icon size={22} weight={active ? 'fill' : 'regular'} />
+              </span>
               <span>{route.title}</span>
             </BottomBarItem>
           );
@@ -49,7 +51,9 @@ function BottomBar() {
           aria-haspopup="dialog"
         >
           {isMoreActive && <ActiveRule orientation="horizontal" layoutId="bottom-active-rule" />}
-          <DotsThree size={22} weight={isMoreActive ? 'fill' : 'regular'} />
+          <span className="nav-pill">
+            <DotsThree size={22} weight={isMoreActive ? 'fill' : 'regular'} />
+          </span>
           <span>More</span>
         </BottomBarItem>
       </BottomBarSurface>

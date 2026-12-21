@@ -22,7 +22,8 @@ import { flatten, groupItems } from './utils';
 // half, so "Cancel" sits in the top right.
 function CommandPalette() {
   const theme = useTheme();
-  const isDesktop = useMediaQuery(theme.breakpoints.up('md'));
+  // a dialog from tablet up — only a phone gets the full-screen sheet
+  const isDesktop = useMediaQuery(theme.breakpoints.up('sm'));
   const [isOpen, paletteActions] = useCommandPalette();
 
   const [query, setQuery] = useState('');

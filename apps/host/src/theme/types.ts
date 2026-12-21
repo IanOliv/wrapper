@@ -33,6 +33,10 @@ type ShellTokens = {
       drawer: { type: string; stiffness: number; damping: number };
       layout: { type: string; stiffness: number; damping: number };
     };
+    /** px an entering block rises while it fades in */
+    rise: number;
+    /** seconds between siblings in a staggered entrance */
+    stagger: number;
   };
   layout: {
     headerMobile: number;
@@ -40,6 +44,9 @@ type ShellTokens = {
     railCollapsed: number;
     railExpanded: number;
     bottomBar: number;
+    /** max width of a content column (feed); `contentNarrow` for forms/detail */
+    contentMax: number;
+    contentNarrow: number;
   };
 };
 

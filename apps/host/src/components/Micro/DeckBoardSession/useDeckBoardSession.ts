@@ -2,7 +2,7 @@ import { KeyboardEvent, PointerEvent, useEffect, useReducer, useRef } from 'reac
 
 import { runLunge } from './attack';
 import { DeckBoardAudio, SfxName } from './audio';
-import { CARD_H, CARD_W, COLS, GAP, ROWS } from './constants';
+import { CARD_H, CARD_W, COLS, GAP, NARROW, NARROW_PAD, ROWS } from './constants';
 import { faceOf } from './face';
 import { FlipTimers, flipMove } from './flip';
 import { inReach, isEnemyZone, rc, slotId, slotIds, slotXY } from './geometry';
@@ -110,11 +110,18 @@ function useDeckBoardSession(tunables: DeckBoardTunables = {}) {
     audioRef.current?.play(name, stateRef.current.volume);
   };
 
-  const cardW = Math.round(CARD_W * state.scale);
-  const cardH = Math.round(CARD_H * state.scale);
+  // On a narrow box the board (5 slots + 4 gaps, ~776px × scale) is shrunk to
+  // fit instead of running off the right edge; the debug slider stays the cap.
+  const fit =
+    state.width && state.width <= NARROW
+      ? (state.width - 2 * NARROW_PAD - 2) / (COLS * CARD_W + ((COLS - 1) * GAP) / 0.55)
+      : Infinity;
+  const scale = Math.max(0.2, Math.min(state.scale, fit));
+  const cardW = Math.round(CARD_W * scale);
+  const cardH = Math.round(CARD_H * scale);
   const slotW = cardW;
   const slotH = Math.round((cardW * 3) / 4);
-  const gap = Math.round((GAP * state.scale) / 0.55);
+  const gap = Math.round((GAP * scale) / 0.55);
 
   const showInvalid = (slot: SlotId | null, reason: string | null) => {
     if (!slot || !reason) return;
@@ -537,7 +544,7 @@ function useDeckBoardSession(tunables: DeckBoardTunables = {}) {
     state,
     dispatch,
     refs: { rootRef, boardRef, hpBarRef, ghostRef },
-    geometry: { cardW, cardH, slotW, slotH, gap },
+    geometry: { cardW, cardH, slotW, slotH, gap, scale },
     actions: {
       draw,
       discard,

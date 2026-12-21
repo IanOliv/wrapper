@@ -19,7 +19,7 @@ function StatTile({ label, reading, unit, outOfRange }: StatTileProps) {
         borderLeft: outOfRange ? (theme) => `2px solid ${theme.palette.warning.main}` : undefined,
       }}
     >
-      <Typography variant="overline" component="div" sx={{ color: 'text.secondary' }}>
+      <Typography variant="overline" component="div" noWrap sx={{ color: 'text.secondary' }}>
         {label}
       </Typography>
       <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.5, mt: 0.5 }}>

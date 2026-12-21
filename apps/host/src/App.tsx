@@ -1,7 +1,8 @@
-import { Fragment } from 'react';
 import { BrowserRouter } from 'react-router-dom';
 
 import CssBaseline from '@mui/material/CssBaseline';
+
+import { MotionConfig } from 'framer-motion';
 
 import { withErrorHandler } from '@/error-handling';
 import AppErrorBoundaryFallback from '@/error-handling/fallbacks/App';
@@ -15,7 +16,9 @@ import RouteTracker from '@/sections/Shell/RouteTracker';
 
 function App() {
   return (
-    <Fragment>
+    // framer-motion ignores the CSS reduced-motion hook in the theme; this is its
+    // switch: under `prefers-reduced-motion` transforms/layout snap, opacity stays.
+    <MotionConfig reducedMotion="user">
       <CssBaseline />
       <Notifications />
       <SW />
@@ -28,7 +31,7 @@ function App() {
           <Pages />
         </Shell>
       </BrowserRouter>
-    </Fragment>
+    </MotionConfig>
   );
 }
 

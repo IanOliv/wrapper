@@ -35,6 +35,13 @@ const rail = {
 
 const bottomBar = 64;
 
+// Reading width for a page that is a column of content (feed, account, forms).
+// A module that *is* the page (map, board) ignores it.
+const content = {
+  max: 1600,
+  narrow: 960,
+} as const;
+
 const motion = {
   duration: {
     instant: 80,
@@ -55,6 +62,9 @@ const motion = {
     drawer: { type: 'spring', stiffness: 260, damping: 30 },
     layout: { type: 'spring', stiffness: 210, damping: 26 },
   },
+  // entering content rises this far while it fades in; list items stagger by `stagger` s
+  rise: 8,
+  stagger: 0.04,
 } as const;
 
 const fontFamily = {
@@ -125,4 +135,16 @@ const elevation = {
   },
 } as const;
 
-export { radius, space, header, rail, bottomBar, motion, fontFamily, dark, light, elevation };
+export {
+  radius,
+  space,
+  header,
+  rail,
+  bottomBar,
+  content,
+  motion,
+  fontFamily,
+  dark,
+  light,
+  elevation,
+};

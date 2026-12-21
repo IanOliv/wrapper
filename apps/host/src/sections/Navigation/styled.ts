@@ -105,11 +105,22 @@ const BottomBarItem = styled(ButtonBase, { shouldForwardProp: shouldForward })<
   // item's own background — stretched by the surface above — still fills it
   paddingBottom: 'env(safe-area-inset-bottom)',
   color: active ? theme.palette.text.primary : theme.palette.text.secondary,
-  backgroundColor: active ? theme.shell.tint : 'transparent',
-  fontSize: 11,
+  fontSize: 12,
   fontWeight: 500,
-  transition: `background-color ${theme.shell.motion.duration.state}ms ${theme.shell.motion.easing.state}, color ${theme.shell.motion.duration.state}ms ${theme.shell.motion.easing.state}`,
-  '& > span': {
+  transition: `color ${theme.shell.motion.duration.state}ms ${theme.shell.motion.easing.state}`,
+  // the tint sits behind the icon only, so a wide (tablet) item never reads as a pressed slab
+  '& > .nav-pill': {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: 56,
+    height: 30,
+    borderRadius: 8,
+    backgroundColor: active ? theme.shell.tint : 'transparent',
+    transition: `background-color ${theme.shell.motion.duration.state}ms ${theme.shell.motion.easing.state}`,
+  },
+  '&:hover > .nav-pill': { backgroundColor: theme.shell.tint },
+  '& > span:not(.nav-pill)': {
     maxWidth: '100%',
     overflow: 'hidden',
     textOverflow: 'ellipsis',
