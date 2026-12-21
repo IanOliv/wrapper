@@ -28,6 +28,7 @@ type PaletteSection = {
 };
 
 type RowProps = {
+  id: string;
   scored: ScoredItem;
   selected: boolean;
   onSelect: () => void;

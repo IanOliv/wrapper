@@ -19,9 +19,9 @@ function Item() {
 
   const parent = { hidden: {}, shown: { transition: { staggerChildren: stagger } } };
   const child = {
-    hidden: { opacity: 0, y: rise },
+    // position only: the DS forbids fading route content in
+    hidden: { y: rise },
     shown: {
-      opacity: 1,
       y: 0,
       transition: { duration: duration.enter / 1000, ease: [0, 0, 0.2, 1] },
     },
@@ -29,8 +29,14 @@ function Item() {
   const area = (name: string) => ({ gridArea: name, minHeight: 0, display: 'flex' });
 
   return (
-    // variants reach the three areas through context, across the grid
-    <motion.div variants={parent} initial="hidden" animate="shown" style={{ height: '100%' }}>
+    // variants reach the three areas through context, across the grid; the
+    // wrapper is the container the grid's query measures
+    <motion.div
+      variants={parent}
+      initial="hidden"
+      animate="shown"
+      style={{ height: '100%', containerType: 'inline-size' }}
+    >
       <Columns>
         <motion.div variants={child} style={area('main')}>
           <Surface
@@ -76,7 +82,8 @@ function Item() {
           <Surface sx={{ flex: 1 }}>
             <SurfaceHeader>Aside</SurfaceHeader>
             <Box sx={{ p: 2, fontSize: 13, color: 'text.secondary' }}>
-              296px side column. Stacks under the main area below 768px.
+              296px side column. Stacks under the main area when the module is narrower than{' '}
+              {theme.shell.layout.panelSplit}px.
             </Box>
           </Surface>
         </motion.div>

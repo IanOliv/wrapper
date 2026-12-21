@@ -12,6 +12,12 @@ import { BottomBar, Rail } from '@/sections/Navigation';
 
 import type { ShellProps } from './types';
 
+// A phone on its side clears `md` by width, so it gets the rail and the header —
+// but only ~330px of height. There the page drops its 48px top/bottom and a
+// full-bleed module scrolls instead of being cut.
+// shortcut: 500px is a local constant, not a token; move it to theme/tokens.ts.
+const SHORT_LANDSCAPE = '@media (orientation: landscape) and (max-height: 500px)';
+
 // Everything here is chrome. The module never draws any of it, and the shell
 // never draws inside the module.
 function Shell({ children }: ShellProps) {
@@ -63,6 +69,7 @@ function Shell({ children }: ShellProps) {
             overflowX: 'hidden',
             px: fullBleed ? 0 : { xs: 2, md: 3 },
             py: fullBleed ? 0 : { xs: 2, md: 6 },
+            [SHORT_LANDSCAPE]: { overflowY: 'auto', py: fullBleed ? 0 : 2 },
           }}
         >
           {children}

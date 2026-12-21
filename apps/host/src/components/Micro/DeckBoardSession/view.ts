@@ -5,6 +5,7 @@ import { ENEMY_ROWS, NARROW } from './constants';
 import { faceOf } from './face';
 import { isEnemyZone, slotId, slotIds, slotXY } from './geometry';
 import { phaseOf } from './phase';
+import { card, drop, foe, line, status, text } from './tokens';
 import type { AimLine, CardFace, Enemy, SlotId } from './types';
 import type useDeckBoardSession from './useDeckBoardSession';
 
@@ -74,11 +75,11 @@ interface RegistryRow {
 }
 
 const ZONE_STYLE: Record<string, { ring: string; fg: string }> = {
-  pile: { ring: '#4a4f63', fg: '#a8adc4' },
-  hand: { ring: '#9d97e0', fg: '#dcd9f5' },
-  board: { ring: '#7fbb9a', fg: '#b8e6c0' },
-  discard: { ring: '#5a6070', fg: '#9aa2b4' },
-  enemy: { ring: '#9c5340', fg: '#f0c9bd' },
+  pile: { ring: line.control, fg: text.secondary },
+  hand: { ring: card.accent, fg: card.text },
+  board: { ring: status.good, fg: line.focus },
+  discard: { ring: line.dashed, fg: text.secondary },
+  enemy: { ring: foe.ring, fg: foe.text },
 };
 
 const ARC = 25;
@@ -157,10 +158,10 @@ function buildView(session: Session) {
 
   const slots: SlotView[] = slotIds().map((id) => {
     const hinting = ph === 'setup' && id === 'r4c3';
-    const drop = id === dropSlot;
+    const isDrop = id === dropSlot;
     const bad = !!(inv && inv.slot === id);
     const focused = id === focusSlot;
-    const armed = drop || reachable(id);
+    const armed = isDrop || reachable(id);
     const cls: SlotView['cls'] = bad
       ? 'bad'
       : armed
@@ -175,15 +176,15 @@ function buildView(session: Session) {
       id,
       cls,
       focused,
-      tip: bad ? '' : focused && !drop ? '↵' : drop ? '' : '+',
+      tip: bad ? '' : focused && !isDrop ? '↵' : isDrop ? '' : '+',
       dropLabel: bad
         ? inv?.reason ?? ''
-        : drop
+        : isDrop
         ? 'soltar aqui'
         : hinting
         ? 'jogue sua primeira carta'
         : '',
-      labelFg: bad ? '#ffb69c' : drop ? '#eefaf0' : '#8fb896',
+      labelFg: bad ? foe.text : isDrop ? drop.text : text.secondary,
       onPick: reachable(id) && sel ? () => actions.place(sel, id) : null,
     };
   });
@@ -209,9 +210,9 @@ function buildView(session: Session) {
           ? 0.75
           : 1,
       dashed: e.status === 'defeated',
-      nameFg: targetable ? '#ffe0d5' : '#f0c9bd',
-      statFg: targetable ? '#e0a894' : '#c08b7a',
-      badgeBg: targetable ? '#a04034' : '#7a2f24',
+      nameFg: targetable ? foe.text : foe.text,
+      statFg: targetable ? foe.meta : foe.meta,
+      badgeBg: targetable ? foe.badgeHot : foe.badge,
       pulseBar: e.status === 'damaged',
       intentText: e.acted ? '—' : e.intent,
       onEnter: () => {
@@ -233,8 +234,8 @@ function buildView(session: Session) {
       face: f,
       x: p.x,
       y: p.y,
-      ring: isSel ? '#dcd9f5' : '#9d97e0',
-      bg: isSel ? '#3a3668' : '#2f2c55',
+      ring: isSel ? card.text : card.accent,
+      bg: isSel ? card.badge : card.raised,
       z: striking ? 120 : isSel ? 30 : 20,
       onEnter: () => actions.hoverCard(c.id),
       onClick: () => {
@@ -268,8 +269,8 @@ function buildView(session: Session) {
       angle,
       lifted,
       z: c.id === state.hovered ? 45 : 10 + i,
-      ring: lifted ? '#9d97e0' : '#4b4780',
-      bg: picked ? '#2f2c55' : '#262444',
+      ring: lifted ? card.accent : card.ring,
+      bg: picked ? card.raised : card.ground,
       dragOrigin: !!drag && drag.cardId === c.id,
       onDown: (ev) => actions.startDrag(c.id, ev),
       onSelect: () =>
@@ -319,7 +320,7 @@ function buildView(session: Session) {
     hp: state.hp,
     maxHp: state.maxHp,
     hpPct: pct,
-    hpFill: pct < 25 ? '#d4614a' : pct < 50 ? '#f0d68a' : '#7fc98d',
+    hpFill: pct < 25 ? status.bad : pct < 50 ? status.warn : status.good,
     hpPulse: state.hpHitTurn === state.turn,
     threat,
     threatShare: hoveredFoe ? '· ' + hoveredFoe.intent : '',
@@ -327,8 +328,8 @@ function buildView(session: Session) {
     onPillLeave: () => session.dispatch({ type: 'patch', value: { pillHover: false } }),
     pips: Array.from({ length: state.maxEnergy }, (_, i) =>
       i < state.energy
-        ? { bg: '#f0d68a', ring: '#f0d68a' }
-        : { bg: 'transparent', ring: '#8fb896' },
+        ? { bg: status.warn, ring: status.warn }
+        : { bg: 'transparent', ring: text.secondary },
     ),
     undoEnabled: state.undoStack.length > 0 && !et,
     onUndo: () => actions.undo(),
@@ -389,7 +390,11 @@ function buildView(session: Session) {
     logLines: state.log
       .slice(-3)
       .reverse()
-      .map((l, i) => ({ key: l.id, text: logText(l), fg: ['#e6f2e8', '#b9cfbd', '#93ab97'][i] })),
+      .map((l, i) => ({
+        key: l.id,
+        text: logText(l),
+        fg: [text.primary, text.secondary, text.secondary][i],
+      })),
     logAll: state.log
       .filter((l) => l.turn === state.turn)
       .slice()
@@ -438,7 +443,7 @@ function buildView(session: Session) {
       ph === 'won' || ph === 'lost'
         ? {
             title: ph === 'won' ? 'VITÓRIA' : 'DERROTA',
-            fg: ph === 'won' ? '#b8e6c0' : '#f0a68f',
+            fg: ph === 'won' ? line.focus : foe.line,
             sub:
               'Turno ' +
               state.turn +

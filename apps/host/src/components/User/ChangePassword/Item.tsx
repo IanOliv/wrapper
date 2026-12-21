@@ -8,7 +8,7 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { useTheme } from '@mui/material/styles';
 
-import { ArrowLeft, CheckCircle, UserCircle, WarningCircle } from '@phosphor-icons/react';
+import { UserCircle, WarningCircle } from '@phosphor-icons/react';
 import { motion } from 'framer-motion';
 
 import routes from '@/routes';
@@ -31,13 +31,12 @@ function validate({ currentPassword, newPassword, confirmPassword }: typeof empt
 }
 
 function Item() {
-  const [session] = useWrapperSessionState();
+  const [session, { clearSession }] = useWrapperSessionState();
   const navigate = useNavigate();
   const { motion: m } = useTheme().shell;
 
   const [form, setForm] = useState(emptyForm);
   const [error, setError] = useState('');
-  const [done, setDone] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const toProfile = () => navigate(routes[Pages.Profile].path);
@@ -56,7 +55,11 @@ function Item() {
           color="primary"
           fullWidth
           sx={{ mt: 3 }}
-          onClick={() => navigate(routes[Pages.Login].path)}
+          onClick={() =>
+            navigate(routes[Pages.Login].path, {
+              state: { from: routes[Pages.ChangePassword].path },
+            })
+          }
         >
           Sign in
         </Button>
@@ -84,12 +87,19 @@ function Item() {
         currentPassword: form.currentPassword,
         newPassword: form.newPassword,
       });
-      setForm(emptyForm);
-      setError('');
-      setDone(true);
+      // The old token must not outlive the old password: sign in again with the new one.
+      clearSession();
+      navigate(routes[Pages.Login].path, {
+        replace: true,
+        state: { notice: 'Password changed. Sign in again with the new one.' },
+      });
     } catch (err) {
       const status = err instanceof ApiError ? err.status : 0;
-      if (status === 401) setError('Current password is incorrect, or your session expired.');
+      // shortcut: the API answers 401 for both a wrong current password and a dead
+      // token; only a token past expiresAt is treated as signed out. Upgrade when the
+      // API returns a distinct code for an expired session.
+      if (status === 401 && session.expiresAt && session.expiresAt <= Date.now()) clearSession();
+      else if (status === 401) setError('Current password is incorrect, or your session expired.');
       else if (status === 400)
         setError('The server rejected the new password. Check the rules and try again.');
       else setError('Could not reach the server. Check your connection and try again.');
@@ -101,8 +111,9 @@ function Item() {
   return (
     <Box
       component={motion.div}
-      initial={{ opacity: 0, y: m.rise }}
-      animate={{ opacity: 1, y: 0 }}
+      // position only: the DS never fades route content in
+      initial={{ y: m.rise }}
+      animate={{ y: 0 }}
       transition={{ duration: m.duration.enter / 1000, ease: [0, 0, 0.2, 1] }}
       sx={{ maxWidth: 420, mx: 'auto', py: { xs: 2, md: 6 } }}
     >
@@ -113,89 +124,70 @@ function Item() {
         Use at least {MIN_LENGTH} characters, different from your current password.
       </Typography>
 
-      {done ? (
-        <Box role="status" sx={{ mt: 3 }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: 'success.main' }}>
-            <CheckCircle size={18} />
+      <Box
+        component="form"
+        onSubmit={handleSubmit}
+        noValidate
+        sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 3 }}
+      >
+        <TextField
+          id="currentPassword"
+          name="currentPassword"
+          type="password"
+          label="Current password"
+          value={form.currentPassword}
+          onChange={handleChange}
+          autoComplete="current-password"
+          autoFocus
+          fullWidth
+        />
+        <TextField
+          id="newPassword"
+          name="newPassword"
+          type="password"
+          label="New password"
+          value={form.newPassword}
+          onChange={handleChange}
+          autoComplete="new-password"
+          fullWidth
+        />
+        <TextField
+          id="confirmPassword"
+          name="confirmPassword"
+          type="password"
+          label="Confirm new password"
+          value={form.confirmPassword}
+          onChange={handleChange}
+          autoComplete="new-password"
+          fullWidth
+        />
+
+        {error && (
+          <Box
+            role="alert"
+            sx={{ display: 'flex', alignItems: 'center', gap: 1, color: 'error.main' }}
+          >
+            <WarningCircle size={16} />
             <Typography variant="body2" sx={{ color: 'inherit' }}>
-              Password updated.
+              {error}
             </Typography>
           </Box>
-          <Button
-            color="inherit"
-            startIcon={<ArrowLeft size={16} />}
-            onClick={toProfile}
-            sx={{ mt: 3 }}
-          >
-            Back to profile
-          </Button>
-        </Box>
-      ) : (
-        <Box
-          component="form"
-          onSubmit={handleSubmit}
-          noValidate
-          sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 3 }}
+        )}
+
+        <Button
+          type="submit"
+          color="primary"
+          disabled={isSubmitting}
+          fullWidth
+          startIcon={isSubmitting ? <CircularProgress size={14} color="inherit" /> : undefined}
+          sx={{ mt: 1 }}
         >
-          <TextField
-            id="currentPassword"
-            name="currentPassword"
-            type="password"
-            label="Current password"
-            value={form.currentPassword}
-            onChange={handleChange}
-            autoComplete="current-password"
-            autoFocus
-            fullWidth
-          />
-          <TextField
-            id="newPassword"
-            name="newPassword"
-            type="password"
-            label="New password"
-            value={form.newPassword}
-            onChange={handleChange}
-            autoComplete="new-password"
-            fullWidth
-          />
-          <TextField
-            id="confirmPassword"
-            name="confirmPassword"
-            type="password"
-            label="Confirm new password"
-            value={form.confirmPassword}
-            onChange={handleChange}
-            autoComplete="new-password"
-            fullWidth
-          />
-
-          {error && (
-            <Box
-              role="alert"
-              sx={{ display: 'flex', alignItems: 'center', gap: 1, color: 'error.main' }}
-            >
-              <WarningCircle size={16} />
-              <Typography variant="body2" sx={{ color: 'inherit' }}>
-                {error}
-              </Typography>
-            </Box>
-          )}
-
-          <Button
-            type="submit"
-            color="primary"
-            disabled={isSubmitting}
-            fullWidth
-            startIcon={isSubmitting ? <CircularProgress size={14} color="inherit" /> : undefined}
-            sx={{ mt: 1 }}
-          >
-            {isSubmitting ? 'Updating…' : 'Update password'}
-          </Button>
-          <Button color="inherit" onClick={toProfile} disabled={isSubmitting} fullWidth>
-            Cancel
-          </Button>
-        </Box>
-      )}
+          {isSubmitting ? 'Updating…' : 'Update password'}
+        </Button>
+        <Button color="inherit" onClick={toProfile} disabled={isSubmitting} fullWidth>
+          Cancel
+        </Button>
+      </Box>
     </Box>
   );
 }

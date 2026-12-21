@@ -19,7 +19,7 @@ import {
   workbench,
 } from '../DeckDevelopment/utils';
 import Card from './card';
-import { CardSlot, Controls, Playground, SpawnButton, Stage } from './styled';
+import { CardSlot, Controls, Module, Playground, SpawnButton, Stage } from './styled';
 import { functionPosition } from './utils';
 
 const animations = [
@@ -68,176 +68,179 @@ function Item() {
   };
 
   return (
-    <Playground>
-      <Stage>
-        {Array.from({ length: deck.qnt }, (_, index) => (
-          <CardSlot
-            key={index}
-            aria-pressed={selection.includes(index)}
-            aria-label={`Card ${index + 1}`}
-            onClick={() => toggle(index)}
-            style={{
-              left: functionPosition(index, {
-                initial: deck.positionH,
-                scalar: deck.left,
-                metric: '%',
-              }),
-              top: `${deck.positionV}%`,
-              scale: String(deck.scale),
-              zIndex: index,
-            }}
-          >
-            <motion.div
-              style={{ width: '100%' }}
-              initial={{ opacity: 0, y: theme.shell.motion.rise }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ ...enter, delay: index * theme.shell.motion.stagger }}
+    <Module>
+      <Playground>
+        <Stage>
+          {Array.from({ length: deck.qnt }, (_, index) => (
+            <CardSlot
+              key={index}
+              aria-pressed={selection.includes(index)}
+              aria-label={`Card ${index + 1}`}
+              onClick={() => toggle(index)}
+              style={{
+                left: functionPosition(index, {
+                  initial: deck.positionH,
+                  scalar: deck.left,
+                  metric: '%',
+                }),
+                top: `${deck.positionV}%`,
+                scale: String(deck.scale),
+                zIndex: index,
+              }}
             >
-              <Card
-                index={index}
-                name={`Card ${index + 1}`}
-                selected={selection.includes(index)}
-                loop={animation}
-                seconds={deck.duration}
-                easing={easing}
-              />
-            </motion.div>
-          </CardSlot>
-        ))}
-
-        <Box
-          component="span"
-          sx={{
-            position: 'absolute',
-            left: 12,
-            bottom: 10,
-            fontFamily: theme.shell.fontFamilyMono,
-            fontSize: 11,
-            color: workbench(theme).muted,
-            pointerEvents: 'none',
-          }}
-        >
-          x {format(deck.positionH)} | y {format(deck.positionV)} | scale {deck.scale.toFixed(2)}
-        </Box>
-      </Stage>
-
-      <Controls>
-        <PanelHeader>
-          <SlidersHorizontal size={15} />
-          <PanelTitle>Controls</PanelTitle>
-          <TagChip sx={{ ml: 'auto' }}>
-            {deck.qnt} {deck.qnt === 1 ? 'card' : 'cards'}
-          </TagChip>
-        </PanelHeader>
-
-        <Group>
-          <GroupLabel>Layout</GroupLabel>
-          <SliderRow
-            label="Quantity"
-            {...ranges.qnt}
-            value={deck.qnt}
-            display={String(deck.qnt)}
-            onChange={(qnt) => {
-              set({ qnt });
-              setSelection((current) => current.filter((n) => n < qnt));
-            }}
-          />
-          <SliderRow
-            label="Scale"
-            min={0.2}
-            max={ranges.scale.max}
-            step={ranges.scale.step}
-            value={deck.scale}
-            display={deck.scale.toFixed(2)}
-            onChange={(scale) => set({ scale })}
-          />
-          <SliderRow
-            label="Spread"
-            min={0}
-            max={8}
-            step={0.05}
-            value={deck.left}
-            display={format(deck.left)}
-            onChange={(left) => set({ left })}
-          />
-          <SliderRow
-            label="Position H"
-            {...ranges.positionH}
-            value={deck.positionH}
-            display={format(deck.positionH)}
-            onChange={(positionH) => set({ positionH })}
-          />
-          <SliderRow
-            label="Position V"
-            {...ranges.positionV}
-            value={deck.positionV}
-            display={format(deck.positionV)}
-            onChange={(positionV) => set({ positionV })}
-          />
-        </Group>
-
-        <Group>
-          <GroupLabel>Motion</GroupLabel>
-          <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1 }}>
-            <Select
-              value={animation}
-              onChange={(event) => setAnimation(event.target.value)}
-              inputProps={{ 'aria-label': 'Animation' }}
-              sx={selectSx}
-            >
-              {animations.map((option) => (
-                <MenuItem key={option.value} value={option.value}>
-                  {option.label}
-                </MenuItem>
-              ))}
-            </Select>
-            <Select
-              value={easing}
-              onChange={(event) => setEasing(event.target.value)}
-              inputProps={{ 'aria-label': 'Easing' }}
-              sx={selectSx}
-            >
-              {easings.map((value) => (
-                <MenuItem key={value} value={value}>
-                  {value}
-                </MenuItem>
-              ))}
-            </Select>
-          </Box>
-          <SliderRow
-            label="Duration"
-            {...ranges.duration}
-            value={deck.duration}
-            display={seconds(deck.duration)}
-            onChange={(duration) => set({ duration })}
-          />
-        </Group>
-
-        <Group>
-          <GroupLabel>Spawn</GroupLabel>
-          <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1 }}>
-            {spawnPoints.map((point) => (
-              <SpawnButton
-                key={point.label}
-                onClick={() => set({ positionH: point.positionH, positionV: point.positionV })}
+              <motion.div
+                style={{ width: '100%' }}
+                // position only: the DS forbids fading route content in
+                initial={{ y: theme.shell.motion.rise }}
+                animate={{ y: 0 }}
+                transition={{ ...enter, delay: index * theme.shell.motion.stagger }}
               >
-                {point.label}
-              </SpawnButton>
-            ))}
-          </Box>
-          <SpawnButton
-            className="accent"
-            onClick={() =>
-              set({ positionH: dropPosition.positionH, positionV: dropPosition.positionV })
-            }
-            sx={{ gap: 1 }}
+                <Card
+                  index={index}
+                  name={`Card ${index + 1}`}
+                  selected={selection.includes(index)}
+                  loop={animation}
+                  seconds={deck.duration}
+                  easing={easing}
+                />
+              </motion.div>
+            </CardSlot>
+          ))}
+
+          <Box
+            component="span"
+            sx={{
+              position: 'absolute',
+              left: 12,
+              bottom: 10,
+              fontFamily: theme.shell.fontFamilyMono,
+              fontSize: 11,
+              color: workbench(theme).muted,
+              pointerEvents: 'none',
+            }}
           >
-            <ArrowsOutCardinal size={14} />
-            {dropPosition.label}
-          </SpawnButton>
-        </Group>
-      </Controls>
-    </Playground>
+            x {format(deck.positionH)} | y {format(deck.positionV)} | scale {deck.scale.toFixed(2)}
+          </Box>
+        </Stage>
+
+        <Controls>
+          <PanelHeader>
+            <SlidersHorizontal size={15} />
+            <PanelTitle>Controls</PanelTitle>
+            <TagChip sx={{ ml: 'auto' }}>
+              {deck.qnt} {deck.qnt === 1 ? 'card' : 'cards'}
+            </TagChip>
+          </PanelHeader>
+
+          <Group>
+            <GroupLabel>Layout</GroupLabel>
+            <SliderRow
+              label="Quantity"
+              {...ranges.qnt}
+              value={deck.qnt}
+              display={String(deck.qnt)}
+              onChange={(qnt) => {
+                set({ qnt });
+                setSelection((current) => current.filter((n) => n < qnt));
+              }}
+            />
+            <SliderRow
+              label="Scale"
+              min={0.2}
+              max={ranges.scale.max}
+              step={ranges.scale.step}
+              value={deck.scale}
+              display={deck.scale.toFixed(2)}
+              onChange={(scale) => set({ scale })}
+            />
+            <SliderRow
+              label="Spread"
+              min={0}
+              max={8}
+              step={0.05}
+              value={deck.left}
+              display={format(deck.left)}
+              onChange={(left) => set({ left })}
+            />
+            <SliderRow
+              label="Position H"
+              {...ranges.positionH}
+              value={deck.positionH}
+              display={format(deck.positionH)}
+              onChange={(positionH) => set({ positionH })}
+            />
+            <SliderRow
+              label="Position V"
+              {...ranges.positionV}
+              value={deck.positionV}
+              display={format(deck.positionV)}
+              onChange={(positionV) => set({ positionV })}
+            />
+          </Group>
+
+          <Group>
+            <GroupLabel>Motion</GroupLabel>
+            <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1 }}>
+              <Select
+                value={animation}
+                onChange={(event) => setAnimation(event.target.value)}
+                inputProps={{ 'aria-label': 'Animation' }}
+                sx={selectSx}
+              >
+                {animations.map((option) => (
+                  <MenuItem key={option.value} value={option.value}>
+                    {option.label}
+                  </MenuItem>
+                ))}
+              </Select>
+              <Select
+                value={easing}
+                onChange={(event) => setEasing(event.target.value)}
+                inputProps={{ 'aria-label': 'Easing' }}
+                sx={selectSx}
+              >
+                {easings.map((value) => (
+                  <MenuItem key={value} value={value}>
+                    {value}
+                  </MenuItem>
+                ))}
+              </Select>
+            </Box>
+            <SliderRow
+              label="Duration"
+              {...ranges.duration}
+              value={deck.duration}
+              display={seconds(deck.duration)}
+              onChange={(duration) => set({ duration })}
+            />
+          </Group>
+
+          <Group>
+            <GroupLabel>Spawn</GroupLabel>
+            <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1 }}>
+              {spawnPoints.map((point) => (
+                <SpawnButton
+                  key={point.label}
+                  onClick={() => set({ positionH: point.positionH, positionV: point.positionV })}
+                >
+                  {point.label}
+                </SpawnButton>
+              ))}
+            </Box>
+            <SpawnButton
+              className="accent"
+              onClick={() =>
+                set({ positionH: dropPosition.positionH, positionV: dropPosition.positionV })
+              }
+              sx={{ gap: 1 }}
+            >
+              <ArrowsOutCardinal size={14} />
+              {dropPosition.label}
+            </SpawnButton>
+          </Group>
+        </Controls>
+      </Playground>
+    </Module>
   );
 }
 

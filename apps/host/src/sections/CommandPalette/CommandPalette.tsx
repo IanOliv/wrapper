@@ -6,6 +6,7 @@ import Dialog from '@mui/material/Dialog';
 import Typography from '@mui/material/Typography';
 import { useTheme } from '@mui/material/styles';
 import useMediaQuery from '@mui/material/useMediaQuery';
+import { visuallyHidden } from '@mui/utils';
 
 import { MagnifyingGlass } from '@phosphor-icons/react';
 
@@ -16,6 +17,10 @@ import Row from './Row';
 import { PaletteFooter, PaletteInput } from './styled';
 import useItems from './useItems';
 import { flatten, groupItems } from './utils';
+
+const LISTBOX_ID = 'command-palette-listbox';
+// by index: item ids carry route paths, which aren't safe in an id reference
+const optionId = (index: number) => `${LISTBOX_ID}-option-${index}`;
 
 // ⌘K is not *the* navigation — it is the fastest one. 640px wide, max 480px
 // tall, centred at 18vh. On mobile it is a sheet: the keyboard owns the bottom
@@ -123,7 +128,14 @@ function CommandPalette() {
           onKeyDown={handleKeyDown}
           placeholder="Jump to a module, or type an action…"
           autoFocus
-          inputProps={{ 'aria-label': 'Search modules and actions', role: 'combobox' }}
+          inputProps={{
+            'aria-label': 'Search modules and actions',
+            role: 'combobox',
+            'aria-autocomplete': 'list',
+            'aria-expanded': flat.length > 0,
+            'aria-controls': LISTBOX_ID,
+            'aria-activedescendant': flat.length ? optionId(selected) : undefined,
+          }}
         />
         {!isDesktop && (
           <Button variant="text" size="small" onClick={close} sx={{ flexShrink: 0 }}>
@@ -132,27 +144,43 @@ function CommandPalette() {
         )}
       </Box>
 
-      <Box role="listbox" sx={{ flexGrow: 1, overflowY: 'auto', px: 1, py: 1 }}>
-        {sections.map((section) => (
-          <Box key={section.group} sx={{ mb: 1 }}>
-            <Typography variant="overline" sx={{ color: 'text.secondary', px: 1.5 }}>
-              {section.group}
-            </Typography>
-            {section.items.map((scored) => {
-              const index = flat.indexOf(scored);
+      <Box role="status" sx={visuallyHidden}>
+        {isOpen && `${flat.length} ${flat.length === 1 ? 'result' : 'results'}`}
+      </Box>
 
-              return (
-                <Row
-                  key={scored.item.id}
-                  scored={scored}
-                  selected={index === selected}
-                  onSelect={scored.item.run}
-                  onHover={() => setSelected(index)}
-                />
-              );
-            })}
-          </Box>
-        ))}
+      <Box sx={{ flexGrow: 1, overflowY: 'auto', px: 1, py: 1 }}>
+        <Box id={LISTBOX_ID} role="listbox" aria-label="Results">
+          {sections.map((section) => (
+            <Box
+              key={section.group}
+              role="group"
+              aria-labelledby={`${LISTBOX_ID}-${section.group}`}
+              sx={{ mb: 1 }}
+            >
+              <Typography
+                id={`${LISTBOX_ID}-${section.group}`}
+                variant="overline"
+                sx={{ color: 'text.secondary', px: 1.5 }}
+              >
+                {section.group}
+              </Typography>
+              {section.items.map((scored) => {
+                const index = flat.indexOf(scored);
+
+                return (
+                  <Row
+                    key={scored.item.id}
+                    id={optionId(index)}
+                    scored={scored}
+                    selected={index === selected}
+                    onSelect={scored.item.run}
+                    onHover={() => setSelected(index)}
+                  />
+                );
+              })}
+            </Box>
+          ))}
+        </Box>
 
         {sections.length === 0 && (
           <Box sx={{ px: 2, py: 5, textAlign: 'center' }}>

@@ -10,14 +10,22 @@ import ActiveRule from './ActiveRule';
 import MoreSheet from './MoreSheet';
 import { BottomBarItem, BottomBarSurface } from './styled';
 
-// The three primary modules + "More". Labs and the account menu live behind
-// More as a bottom sheet.
+// The three primary modules + "More". Further modules, Labs and the account
+// menu live behind More as a bottom sheet — four slots stay legible at 360px.
+const PRIMARY_SLOTS = 3;
+
 function BottomBar() {
   const { pathname } = useLocation();
   const [isMoreOpen, setIsMoreOpen] = useState(false);
 
-  const modules = useRoutesInGroup(NavGroup.Modules);
-  const behindMore = [...useRoutesInGroup(NavGroup.Labs), ...useRoutesInGroup(NavGroup.Account)];
+  const allModules = useRoutesInGroup(NavGroup.Modules);
+  const modules = allModules.slice(0, PRIMARY_SLOTS);
+  const overflow = allModules.slice(PRIMARY_SLOTS);
+  const behindMore = [
+    ...overflow,
+    ...useRoutesInGroup(NavGroup.Labs),
+    ...useRoutesInGroup(NavGroup.Account),
+  ];
   const isMoreActive = behindMore.some((route) => isRouteActive(route, pathname));
 
   return (
@@ -58,7 +66,7 @@ function BottomBar() {
         </BottomBarItem>
       </BottomBarSurface>
 
-      <MoreSheet open={isMoreOpen} onClose={() => setIsMoreOpen(false)} />
+      <MoreSheet open={isMoreOpen} overflow={overflow} onClose={() => setIsMoreOpen(false)} />
     </>
   );
 }

@@ -1,4 +1,5 @@
 import { COLS } from './constants';
+import { pressable } from './press';
 import {
   BoardGrid,
   BoardWrap,
@@ -22,6 +23,7 @@ import {
   SlotLabel,
   SlotTip,
 } from './styled';
+import { card, foe, text } from './tokens';
 import type { DeckBoardView } from './view';
 
 interface BoardProps {
@@ -35,7 +37,7 @@ function Board({ view }: BoardProps) {
     <BoardWrap>
       {view.banner.map((b, bi) => (
         <EnemyTurnBanner key={bi}>
-          <span style={{ fontSize: 10, letterSpacing: '.1em', color: '#ffb69c' }}>
+          <span style={{ fontSize: 10, letterSpacing: '.1em', color: foe.text }}>
             TURNO INIMIGO
           </span>
           <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
@@ -46,8 +48,8 @@ function Board({ view }: BoardProps) {
                   width: 6,
                   height: 6,
                   borderRadius: 999,
-                  background: d.active ? '#ffb69c' : 'transparent',
-                  border: `1px solid ${d.active ? '#ffb69c' : '#c9705a'}`,
+                  background: d.active ? foe.text : 'transparent',
+                  border: `1px solid ${d.active ? foe.text : foe.ring}`,
                   boxSizing: 'border-box',
                 }}
               />
@@ -70,6 +72,7 @@ function Board({ view }: BoardProps) {
             key={s.id}
             $variant={s.cls}
             $focused={s.focused}
+            {...pressable(`Casa ${s.id}${s.dropLabel ? `, ${s.dropLabel}` : ''}`, s.onPick)}
             onClick={s.onPick ?? undefined}
             style={{ cursor: s.onPick ? 'pointer' : undefined }}
           >
@@ -91,7 +94,7 @@ function Board({ view }: BoardProps) {
               fontSize: 9,
               letterSpacing: '.1em',
               textTransform: 'uppercase',
-              color: '#a8c4ad',
+              color: text.secondary,
               whiteSpace: 'nowrap',
             }}
           >
@@ -106,6 +109,10 @@ function Board({ view }: BoardProps) {
             data-card={ev.enemy.id}
             $targetable={ev.targetable}
             $highlighted={ev.highlighted}
+            {...pressable(
+              `${ev.enemy.name}, ataque ${ev.enemy.atk}, vida ${ev.enemy.hp} de ${ev.enemy.maxHp}, intenção ${ev.intentText}`,
+              ev.onTarget,
+            )}
             onClick={ev.onTarget ?? undefined}
             onMouseEnter={ev.onEnter}
             onMouseLeave={view.onLeaveCard}
@@ -147,7 +154,11 @@ function Board({ view }: BoardProps) {
           <PlayedCardBox
             key={c.id}
             data-card={c.id}
-            $stripe="#9d97e0"
+            $stripe={card.accent}
+            {...pressable(
+              `${c.face.name}, ataque ${c.face.atk}, vida ${c.face.hp}, em campo`,
+              c.onClick,
+            )}
             onClick={c.onClick}
             onMouseEnter={c.onEnter}
             onMouseLeave={view.onLeaveCard}

@@ -1,3 +1,4 @@
+import { pressable } from './press';
 import {
   CardName,
   CardStats,
@@ -9,6 +10,7 @@ import {
   HandThumbTrack,
   MobileOnly,
 } from './styled';
+import { line, text } from './tokens';
 import type { DeckBoardView } from './view';
 
 interface HandFanProps {
@@ -27,16 +29,17 @@ function HandFan({ view }: HandFanProps) {
             fontSize: 11,
             letterSpacing: '.2em',
             textTransform: 'uppercase',
-            color: '#cfe0d2',
+            color: text.primary,
           }}
         >
           Sua mão · {view.handCount}
         </span>
         <MobileOnly>
-          <span style={{ fontSize: 10, color: '#8fb896' }}>toque longo = preview</span>
+          <span style={{ fontSize: 10, color: text.secondary }}>toque longo = preview</span>
         </MobileOnly>
         <MobileOnly>
           <span
+            {...pressable(`Log, ${view.logCount} entradas`, view.onToggleLog)}
             onClick={view.onToggleLog}
             style={{
               marginLeft: 'auto',
@@ -45,9 +48,9 @@ function HandFan({ view }: HandFanProps) {
               alignItems: 'center',
               padding: '0 9px',
               borderRadius: 6,
-              border: '1px solid rgba(127,169,135,.5)',
+              border: `1px solid ${line.control}`,
               fontSize: 10,
-              color: '#cfe0d2',
+              color: text.primary,
               cursor: 'pointer',
             }}
           >
@@ -62,6 +65,10 @@ function HandFan({ view }: HandFanProps) {
             key={c.id}
             $dragOrigin={c.dragOrigin}
             data-card={c.id}
+            {...pressable(
+              `${c.face.name}, custo ${c.face.cost}, ataque ${c.face.atk}, vida ${c.face.hp}`,
+              c.onSelect,
+            )}
             onPointerDown={c.onDown}
             onClick={c.onSelect}
             onMouseEnter={c.onEnter}
@@ -101,7 +108,7 @@ function HandFan({ view }: HandFanProps) {
             width: '40%',
             height: '100%',
             borderRadius: 999,
-            background: '#cfe0d2',
+            background: text.primary,
             transform: `translateX(${view.thumbX})`,
           }}
         />

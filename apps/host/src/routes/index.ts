@@ -125,7 +125,8 @@ const routes: Routes = {
     group: NavGroup.Hidden,
     paletteGroup: 'Account',
     description: 'Update your account password',
-    aliases: ['password', 'change password', 'reset password', 'security', 'credentials'],
+    // no "reset"/"forgot": this screen needs the current password, it recovers nothing
+    aliases: ['password', 'change password', 'security'],
   },
   // Register is a link inside Login, not a peer.
   [Pages.Register]: {

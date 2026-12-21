@@ -22,7 +22,7 @@ npm run build     # tsc && vite build (apps/host)
 npm run preview   # :4173
 ```
 
-Node >= 20.19 (exigido por `@module-federation/vite`). Não há script de lint, typecheck isolado nem testes (ver lacunas). Lint/format rodam no pre-commit via husky + lint-staged (`prettier --write`, `eslint --max-warnings=0` em `apps/*/src`).
+Node >= 20.19 (exigido por `@module-federation/vite`). Há `npm run shots` e `npm run e2e` (Playwright, em `apps/host`; precisa do dev server em :5173). Não há script de lint nem typecheck isolado. Lint/format rodam no pre-commit via husky + lint-staged (`prettier --write`, `eslint --max-warnings=0` em `apps/*/src`).
 
 ## Variáveis de ambiente (`apps/host`)
 
@@ -62,7 +62,7 @@ Back-end vive em outro repo (`wrapper-api`, Cloudflare Workers). Cliente em `app
 | #   | Squad                        | Dona de                                           | Agentes Claude (`.claude/agents/`)                                                 | Agente Copilot                    |
 | --- | ---------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------- | --------------------------------- |
 | 1   | Produto                      | `docs/biblia.md`, `docs/produto/`                 | `produto-curador-biblia`, `produto-analista-requisitos`, `produto-guardiao-escopo` | `.github/agents/produto.agent.md` |
-| 2   | UX/UI & Motion               | `docs/design/`, `theme/`                          | `ux-arquiteto-jornadas`, `ui-guardiao-tokens`, `motion-designer`, `a11y-auditor`   | `ux.agent.md`                     |
+| 2   | UX/UI & Motion               | `docs/design/`, `theme/`                          | `ux-arquiteto-jornadas`, `ui-guardiao-tokens`, `motion-designer`, `a11y-auditor`, `ui-critico-visual` | `ux.agent.md`                     |
 | 3   | Front-end & Microcomponentes | `apps/host/src/**`                                | `fe-dev-microapps`, `fe-dev-shell`, `fe-integrador-remotes`, `fe-revisor`          | `frontend.agent.md`               |
 | 4   | Back-end & APIs              | `docs/contracts/`                                 | `be-dono-contratos`, `be-integracoes-perf`                                         | `backend.agent.md`                |
 | 5   | CI/CD, Segurança & Auditoria | `.github/workflows/`, `docs/adr/`, `CHANGELOG.md` | `ops-pipeline`, `sec-auditor`, `qa-e2e`, `auditor-trilha`                          | `cicd-seguranca.agent.md`         |
@@ -90,7 +90,7 @@ flowchart LR
 
 ## Lacunas conhecidas
 
-- Sem CI (`.github/workflows/` não existe) e sem testes (unit/e2e).
+- Sem CI (`.github/workflows/` não existe); testes: só 1 e2e de fumaça (`apps/host/e2e`), sem unit.
 - Sem scripts `lint`, `typecheck`, `test` no `package.json`; só pre-commit.
 - `remotes-manifest/vercel.json` serve CORS `*`; `entry` dos remotes sem allowlist; token de sessão em localStorage.
 - SmartToir fixo em `http://localhost:3000/sensors` (`components/Micro/SmartToir/Item.tsx`).

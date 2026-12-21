@@ -31,3 +31,7 @@ dist-ssr
 .env.vercel
 .vercel
 .env*
+
+# Playwright
+apps/host/test-results/
+apps/host/playwright-report/

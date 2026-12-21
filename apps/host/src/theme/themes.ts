@@ -30,6 +30,7 @@ const shellLayout: ShellTokens['layout'] = {
   bottomBar,
   contentMax: content.max,
   contentNarrow: content.narrow,
+  panelSplit: content.panelSplit,
 };
 
 const shellMotion: ShellTokens['motion'] = {
@@ -190,7 +191,7 @@ function componentsFor(mode: PaletteMode): ThemeOptions['components'] {
         // Belt-and-suspenders alongside the viewport meta tag: some mobile
         // browsers still honour a pinch gesture even with user-scalable=no,
         // which desyncs the fixed header/bottom bar from the visual viewport.
-        'html, body': { touchAction: 'pan-x pan-y' },
+        'html, body': { touchAction: 'manipulation' },
         body: {
           fontFamily: fontFamily.sans,
           WebkitFontSmoothing: 'antialiased',
@@ -461,7 +462,7 @@ function componentsFor(mode: PaletteMode): ThemeOptions['components'] {
     },
 
     MuiLink: {
-      defaultProps: { underline: 'hover' },
+      defaultProps: { underline: 'always' },
       styleOverrides: { root: { color: t.primary, fontWeight: 500 } },
     },
 

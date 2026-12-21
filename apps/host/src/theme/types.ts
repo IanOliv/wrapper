@@ -47,6 +47,8 @@ type ShellTokens = {
     /** max width of a content column (feed); `contentNarrow` for forms/detail */
     contentMax: number;
     contentNarrow: number;
+    /** container width (px of the main area, not the viewport) above which side-by-side panels fit; use in @container queries */
+    panelSplit: number;
   };
 };
 

@@ -65,9 +65,9 @@ function Item() {
   const { duration, rise, stagger } = theme.shell.motion;
   const list = { hidden: {}, shown: { transition: { staggerChildren: stagger } } };
   const item = {
-    hidden: { opacity: 0, y: rise },
+    // position only: the DS forbids fading route content in
+    hidden: { y: rise },
     shown: {
-      opacity: 1,
       y: 0,
       transition: { duration: duration.enter / 1000, ease: [0, 0, 0.2, 1] },
     },
@@ -118,8 +118,8 @@ function Item() {
         <Box
           role="status"
           component={motion.div}
-          initial={{ opacity: 0, y: -rise }}
-          animate={{ opacity: 1, y: 0 }}
+          initial={{ y: -rise }}
+          animate={{ y: 0 }}
           sx={{
             display: 'flex',
             alignItems: 'flex-start',
@@ -193,8 +193,8 @@ function Item() {
           {sensors.map((sensor, index) => (
             <motion.div
               key={sensor.name ?? index}
-              initial={{ opacity: 0, y: rise }}
-              animate={{ opacity: 1, y: 0 }}
+              initial={{ y: rise }}
+              animate={{ y: 0 }}
               transition={{
                 duration: duration.enter / 1000,
                 ease: [0, 0, 0.2, 1],

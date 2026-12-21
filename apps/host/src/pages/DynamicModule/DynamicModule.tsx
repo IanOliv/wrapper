@@ -1,6 +1,6 @@
 import { Suspense, useMemo } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 
 import Button from '@mui/material/Button';
 import { useTheme } from '@mui/material/styles';
@@ -28,6 +28,7 @@ const FALLBACK_TENANT_NAME = 'Acme Plant 4';
 // remote from taking down the rest of the shell.
 function DynamicModule() {
   const { remoteId = '' } = useParams<{ remoteId: string }>();
+  const { pathname } = useLocation();
   const { status, entries } = useRemoteManifest();
   const theme = useTheme();
   const [session] = useWrapperSessionState();
@@ -75,6 +76,7 @@ function DynamicModule() {
                   startIcon={<SignIn size={16} />}
                   component={Link}
                   to={routes[Pages.Login].path}
+                  state={{ from: pathname }}
                 >
                   Sign in
                 </Button>
