@@ -100,7 +100,8 @@ function useActiveRoute(): Route | undefined {
   const { pathname } = useLocation();
   const dynamic = useDynamicRoutes();
 
-  return [...mountedRoutes(), ...dynamic].find(
+  // dynamic first: the static /modules/:remoteId template would shadow each remote's own route
+  return [...dynamic, ...mountedRoutes()].find(
     (route) => route.path !== '*' && matchPath({ path: route.path, end: true }, pathname),
   );
 }

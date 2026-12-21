@@ -22,6 +22,8 @@ type RemoteManifestEntry = {
     // one stays out of the nav entirely for a user who doesn't have it,
     // signed-out included. Absent entirely means no gate.
     requiredPermission?: string;
+    // the remote takes the shell's gutter, like a native fullBleed route
+    fullBleed?: boolean;
   };
 };
 
