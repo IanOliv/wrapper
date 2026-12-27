@@ -32,6 +32,9 @@ dist-ssr
 .vercel
 .env*
 
+# Wrangler local state
+.wrangler
+
 # Playwright
 apps/host/test-results/
 apps/host/playwright-report/

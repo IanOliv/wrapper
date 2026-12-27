@@ -1,0 +1,14 @@
+// Host (apps/host) served by Cloudflare Workers Static Assets.
+// Deployed by .github/workflows/host.yml: push on main -> `wrangler deploy`,
+// PR -> `wrangler versions upload` (preview URL commented on the PR).
+{
+  "name": "wrapper",
+  "compatibility_date": "2026-12-20",
+  "workers_dev": true,
+  "preview_urls": true,
+  "assets": {
+    "directory": "./apps/host/dist",
+    // SPA fallback: navigation requests get index.html (was the Vercel rewrite).
+    "not_found_handling": "single-page-application"
+  }
+}
