@@ -5,6 +5,7 @@ import Hud from './Hud';
 import Overlays from './Overlays';
 import PileRail from './PileRail';
 import SidePanel from './SidePanel';
+import { NARROW_PAD } from './constants';
 import { Root } from './styled';
 import type { DeckBoardTunables } from './types';
 import useDeckBoardSession from './useDeckBoardSession';
@@ -27,9 +28,16 @@ function DeckBoardSession(props: DeckBoardSessionProps) {
   return (
     <Root
       tabIndex={0}
+      data-board-root
       onKeyDown={view.onKey}
       ref={view.refs.rootRef}
-      style={{ gridTemplateColumns: view.cols, gridTemplateRows: view.rows }}
+      style={{
+        gridTemplateColumns: view.cols,
+        gridTemplateRows: view.rows,
+        // the root is its own container, so its own padding can't ride a container query
+        // narrow: the page scrolls instead of the board fitting the main's height
+        ...(view.narrow && { padding: NARROW_PAD, height: 'auto' }),
+      }}
     >
       <Hud view={view} />
       <PileRail view={view} />

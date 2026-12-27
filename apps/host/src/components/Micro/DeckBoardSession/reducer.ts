@@ -67,6 +67,7 @@ function createInitialState(tunables: DeckBoardTunables): DeckBoardState {
     undoStack: [],
     aim: null,
     width: null,
+    height: null,
   };
 }
 

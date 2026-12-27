@@ -10,7 +10,7 @@ import type { RowProps } from './types';
 
 // The selected row is marked three ways — tinted ground, a 2px accent mark and a
 // filled icon — so it survives a colorblind user and a dimmed screen.
-function Row({ scored, selected, onSelect, onHover }: RowProps) {
+function Row({ id, scored, selected, onSelect, onHover }: RowProps) {
   const { item, range } = scored;
   const Icon = item.icon;
   const ref = useRef<HTMLDivElement>(null);
@@ -22,6 +22,7 @@ function Row({ scored, selected, onSelect, onHover }: RowProps) {
   return (
     <PaletteRow
       ref={ref}
+      id={id}
       selected={selected}
       onClick={onSelect}
       onMouseMove={onHover}

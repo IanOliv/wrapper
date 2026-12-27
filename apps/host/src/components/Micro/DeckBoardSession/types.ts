@@ -136,6 +136,8 @@ interface DeckBoardState {
   /** container width, measured via ResizeObserver on the root — a widget
    *  breakpoint, not a viewport one */
   width: number | null;
+  /** the root's height: the shell main's, since the root fills it on desktop */
+  height: number | null;
 }
 
 interface DeckBoardTunables {

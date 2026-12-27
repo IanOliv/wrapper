@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 import Avatar from '@mui/material/Avatar';
 import Box from '@mui/material/Box';
@@ -41,13 +41,14 @@ function AccountMenu() {
   const [, hotKeysDialogActions] = useHotKeysDialog();
   const [session, sessionActions] = useWrapperSessionState();
   const navigate = useNavigate();
+  const { pathname, search } = useLocation();
 
   const isSignedIn = Boolean(session.token);
   const close = () => setAnchor(null);
 
-  function go(path: string) {
+  function go(path: string, state?: unknown) {
     close();
-    navigate(path);
+    navigate(path, { state });
   }
 
   return (
@@ -85,7 +86,10 @@ function AccountMenu() {
             ]
           : [
               // Signed out: one "Sign in" item. Register is a link inside it.
-              <MenuItem key="signin" onClick={() => go(routes[Pages.Login].path)}>
+              <MenuItem
+                key="signin"
+                onClick={() => go(routes[Pages.Login].path, { from: pathname + search })}
+              >
                 <ListItemIcon>
                   <SignIn size={ICON} />
                 </ListItemIcon>

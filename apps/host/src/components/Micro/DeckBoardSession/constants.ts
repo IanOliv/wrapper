@@ -10,6 +10,14 @@ const ENEMY_ROWS = 2;
 
 /** Widget breakpoint, measured against the component's own box, not the viewport. */
 const NARROW = 1100;
+/** Root padding under NARROW — the board's fit-to-width math uses the same number. */
+const NARROW_PAD = 12;
+/**
+ * Root height above NARROW that is neither board rows nor hand cards: padding
+ * (48), HUD (34), row gaps (32), hand label and spacing (46), fan margin (22),
+ * plus the enemy-turn banner (32) so the board never jumps when it shows.
+ */
+const FIT_CHROME = 214;
 
 const TEXTS = [
   'Alveja um inimigo. Dobra o dano se ele já estiver ferido.',
@@ -57,6 +65,7 @@ export {
   DEFAULT_MOVE_MS,
   DRAWER_MS,
   ENEMY_ROWS,
+  FIT_CHROME,
   FLIP_EASING,
   FLOAT_MS,
   GAP,
@@ -64,6 +73,7 @@ export {
   INITIAL_FOES,
   NAMES,
   NARROW,
+  NARROW_PAD,
   PULSE_MS,
   ROWS,
   TEXTS,

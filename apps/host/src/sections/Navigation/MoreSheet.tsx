@@ -1,7 +1,6 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 import Box from '@mui/material/Box';
-import Chip from '@mui/material/Chip';
 import Divider from '@mui/material/Divider';
 import Drawer from '@mui/material/Drawer';
 import List from '@mui/material/List';
@@ -17,6 +16,7 @@ import { repository } from '@/config';
 import routes from '@/routes';
 import { NavGroup, Pages } from '@/routes/types';
 import { isRouteActive, useRoutesInGroup } from '@/routes/utils';
+import type { Route } from '@/routes/utils';
 import useHotKeysDialog from '@/store/hotkeys';
 import { useWrapperSessionState } from '@/store/session';
 import useTheme from '@/store/theme';
@@ -27,8 +27,9 @@ import type { MoreSheetProps } from './types';
 
 const ICON = 17;
 
-// Labs and the account menu, as a bottom sheet — 14px radius on the top corners.
-function MoreSheet({ open, onClose }: MoreSheetProps) {
+// Modules past the bar, Labs and the account menu, as a bottom sheet — 14px
+// radius on the top corners.
+function MoreSheet({ open, overflow, onClose }: MoreSheetProps) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [themeMode, themeActions] = useTheme();
@@ -42,6 +43,30 @@ function MoreSheet({ open, onClose }: MoreSheetProps) {
       : route.path !== routes[Pages.Profile].path,
   );
 
+  const renderRoute = (route: Route) => {
+    const Icon = route.icon ?? Circle;
+    const active = isRouteActive(route, pathname);
+
+    return (
+      <ListItemButton
+        key={route.path}
+        component={Link}
+        to={route.path}
+        // Sign in comes back here afterwards
+        state={route.path === routes[Pages.Login].path ? { from: pathname } : undefined}
+        selected={active}
+        onClick={onClose}
+      >
+        <ListItemIcon>
+          <Icon size={ICON} weight={active ? 'fill' : 'regular'} />
+        </ListItemIcon>
+        <ListItemText primaryTypographyProps={{ fontSize: '0.9375rem' }}>
+          {route.title}
+        </ListItemText>
+      </ListItemButton>
+    );
+  };
+
   return (
     <Drawer
       anchor="bottom"
@@ -54,6 +79,9 @@ function MoreSheet({ open, onClose }: MoreSheetProps) {
           borderTopRightRadius: 14,
           pb: 'env(safe-area-inset-bottom)',
           maxHeight: '80vh',
+          // a sheet, not a slab: on a tablet it stays phone-width and centred
+          maxWidth: 560,
+          mx: 'auto',
         },
       }}
     >
@@ -64,35 +92,21 @@ function MoreSheet({ open, onClose }: MoreSheetProps) {
       </Box>
 
       <Box sx={{ px: 2, pb: 2 }}>
-        <Typography variant="overline" sx={{ color: 'text.secondary' }}>
-          Labs
-        </Typography>
-        <List sx={{ py: 0.5 }}>
-          {labs.map((route) => {
-            const Icon = route.icon ?? Circle;
-            const active = isRouteActive(route, pathname);
+        {overflow.length > 0 && (
+          <>
+            <Typography variant="overline" sx={{ color: 'text.secondary' }}>
+              More modules
+            </Typography>
+            <List sx={{ py: 0.5 }}>{overflow.map(renderRoute)}</List>
+            <Divider sx={{ my: 1.5 }} />
+          </>
+        )}
 
-            return (
-              <ListItemButton
-                key={route.path}
-                component={Link}
-                to={route.path}
-                selected={active}
-                onClick={onClose}
-              >
-                <ListItemIcon>
-                  <Icon size={ICON} weight={active ? 'fill' : 'regular'} />
-                </ListItemIcon>
-                <ListItemText primaryTypographyProps={{ fontSize: '0.9375rem' }}>
-                  {route.title}
-                </ListItemText>
-                {route.experimental && (
-                  <Chip label="experimental" variant="outlined" size="small" />
-                )}
-              </ListItemButton>
-            );
-          })}
-        </List>
+        {/* one "experimental" for the group, not a tag repeated on every row */}
+        <Typography variant="overline" sx={{ color: 'text.secondary' }}>
+          Labs · experimental
+        </Typography>
+        <List sx={{ py: 0.5 }}>{labs.map(renderRoute)}</List>
 
         <Divider sx={{ my: 1.5 }} />
 
@@ -100,27 +114,7 @@ function MoreSheet({ open, onClose }: MoreSheetProps) {
           Account
         </Typography>
         <List sx={{ py: 0.5 }}>
-          {account.map((route) => {
-            const Icon = route.icon ?? Circle;
-            const active = isRouteActive(route, pathname);
-
-            return (
-              <ListItemButton
-                key={route.path}
-                component={Link}
-                to={route.path}
-                selected={active}
-                onClick={onClose}
-              >
-                <ListItemIcon>
-                  <Icon size={ICON} weight={active ? 'fill' : 'regular'} />
-                </ListItemIcon>
-                <ListItemText primaryTypographyProps={{ fontSize: '0.9375rem' }}>
-                  {route.title}
-                </ListItemText>
-              </ListItemButton>
-            );
-          })}
+          {account.map(renderRoute)}
 
           <ListItemButton
             onClick={() => {

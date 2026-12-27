@@ -12,7 +12,8 @@ const component = asyncComponentLoader(() => import('@/pages/DynamicModule'));
 const KNOWN_GROUPS = new Set<string>(Object.values(NavGroup));
 
 function asNavGroup(group: string): NavGroup {
-  return KNOWN_GROUPS.has(group) ? (group as NavGroup) : NavGroup.Modules;
+  // an unknown group must not claim a primary slot in the bottom bar
+  return KNOWN_GROUPS.has(group) ? (group as NavGroup) : NavGroup.Labs;
 }
 
 function entryToRoute(entry: RemoteManifestEntry): PathRouteCustomProps {
@@ -24,6 +25,7 @@ function entryToRoute(entry: RemoteManifestEntry): PathRouteCustomProps {
     group: asNavGroup(entry.nav.group),
     description: entry.nav.description,
     aliases: entry.nav.aliases,
+    fullBleed: entry.nav.fullBleed === true,
   };
 }
 

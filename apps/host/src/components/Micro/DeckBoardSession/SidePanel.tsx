@@ -1,4 +1,6 @@
+import { pressable } from './press';
 import { CardStats, DebugButton, KeyCap, PLabel, Panel, SidePanel as SidePanelBox } from './styled';
+import { card, foe, text } from './tokens';
 import type { DeckBoardView } from './view';
 
 interface SidePanelProps {
@@ -38,8 +40,8 @@ function SidePanel({ view }: SidePanelProps) {
               height: 96,
               borderRadius: 8,
               boxSizing: 'border-box',
-              background: preview.foe ? '#43221f' : '#2f2c55',
-              border: `2px solid ${preview.foe ? '#9c5340' : '#9d97e0'}`,
+              background: preview.foe ? foe.ground : card.raised,
+              border: `2px solid ${preview.foe ? foe.ring : card.accent}`,
               display: 'flex',
               flexDirection: 'column',
               padding: '7px 8px',
@@ -49,7 +51,7 @@ function SidePanel({ view }: SidePanelProps) {
               style={{
                 fontSize: 10,
                 lineHeight: 1.15,
-                color: preview.foe ? '#f0c9bd' : '#dcd9f5',
+                color: preview.foe ? foe.text : card.text,
                 whiteSpace: 'nowrap',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
@@ -66,19 +68,19 @@ function SidePanel({ view }: SidePanelProps) {
                 height: 15,
                 padding: '0 4px',
                 borderRadius: 4,
-                background: preview.foe ? '#7a2f24' : '#3a3668',
+                background: preview.foe ? foe.badge : card.badge,
                 boxSizing: 'border-box',
                 display: 'grid',
                 placeItems: 'center',
                 fontSize: 11,
                 lineHeight: 1,
-                color: preview.foe ? '#f5d9d0' : '#dcd9f5',
+                color: preview.foe ? foe.text : card.text,
               }}
             >
               {preview.cost}
             </span>
             <div style={{ flex: 1 }} />
-            <CardStats style={{ color: preview.foe ? '#c08b7a' : '#8f8ab8' }}>
+            <CardStats style={{ color: preview.foe ? foe.meta : card.meta }}>
               <span>atk {preview.atk}</span>
               <span>hp {preview.hp}</span>
             </CardStats>
@@ -87,7 +89,7 @@ function SidePanel({ view }: SidePanelProps) {
             style={{
               fontSize: 10,
               lineHeight: 1.5,
-              color: '#cfe0d2',
+              color: text.primary,
               display: '-webkit-box',
               WebkitLineClamp: 3,
               WebkitBoxOrient: 'vertical',
@@ -105,13 +107,17 @@ function SidePanel({ view }: SidePanelProps) {
           {SHORTCUTS.map(([key, label]) => (
             <div key={key} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <KeyCap>{key}</KeyCap>
-              <span style={{ fontSize: 10, color: '#cfe0d2' }}>{label}</span>
+              <span style={{ fontSize: 10, color: text.primary }}>{label}</span>
             </div>
           ))}
         </div>
       </Panel>
 
-      <Panel onClick={view.onToggleLog} style={{ minHeight: 94, cursor: 'pointer' }}>
+      <Panel
+        {...pressable('Abrir log', view.onToggleLog)}
+        onClick={view.onToggleLog}
+        style={{ minHeight: 94, cursor: 'pointer' }}
+      >
         <PLabel>Log</PLabel>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
           {view.logLines.map((l) => (
@@ -134,7 +140,7 @@ function SidePanel({ view }: SidePanelProps) {
 
       <DebugButton type="button" onClick={view.onToggleDebugDrawer} style={{ marginTop: 'auto' }}>
         <span style={{ fontSize: 12 }}>Debug</span>
-        <span style={{ fontSize: 10, color: '#a8c4ad' }}>tecla D</span>
+        <span style={{ fontSize: 10, color: text.secondary }}>tecla D</span>
       </DebugButton>
     </SidePanelBox>
   );

@@ -1,4 +1,6 @@
 import type {
+  ChangePasswordInput,
+  ChangePasswordResponse,
   LoginResponse,
   ProfileResponse,
   RefreshResponse,
@@ -15,12 +17,19 @@ function requireEnv(name: 'VITE_AUTH_API_URL' | 'VITE_WRAPPER_API_URL'): string 
   return value;
 }
 
+// Carries the HTTP status so callers can tell 400 (bad input) from 401 (wrong password).
+class ApiError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+  }
+}
+
 async function parseJson<T>(response: Response): Promise<T> {
   const body = await response.json().catch(() => ({}));
   if (!response.ok) {
     const message =
       typeof body?.error === 'string' ? body.error : `Request failed (${response.status})`;
-    throw new Error(message);
+    throw new ApiError(message, response.status);
   }
   return body as T;
 }
@@ -54,3 +63,26 @@ export async function fetchProfile(token: string): Promise<ProfileResponse> {
   });
   return parseJson<ProfileResponse>(response);
 }
+
+export async function changePassword(
+  token: string,
+  input: ChangePasswordInput,
+): Promise<ChangePasswordResponse> {
+  const response = await fetch(`${requireEnv('VITE_AUTH_API_URL')}/change-password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify(input),
+  });
+  return parseJson<ChangePasswordResponse>(response);
+}
+
+/** Urls of the ingredients an admin switched off (`is_enabled === false`). */
+export async function fetchDisabledIngredientUrls(token: string): Promise<string[]> {
+  const response = await fetch(`${requireEnv('VITE_WRAPPER_API_URL')}/ingredients`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const body = await parseJson<{ data?: { url: string; is_enabled: boolean }[] }>(response);
+  return (body.data ?? []).filter((item) => item.is_enabled === false).map((item) => item.url);
+}
+
+export { ApiError };

@@ -22,6 +22,8 @@ type RemoteManifestEntry = {
     // one stays out of the nav entirely for a user who doesn't have it,
     // signed-out included. Absent entirely means no gate.
     requiredPermission?: string;
+    // the remote takes the shell's gutter, like a native fullBleed route
+    fullBleed?: boolean;
   };
 };
 
@@ -42,6 +44,9 @@ type HostRemoteProps = {
   // sessions/messages). Same rule as theme/userProfile: crosses the
   // federation boundary as a plain prop, never through a shared store.
   token?: string;
+  // Called by a remote after it changed an ingredient on the backend, so the
+  // shell nav reflects it without a reload. Plain callback prop, same rule.
+  onIngredientsChange?: (change: { url: string; isEnabled: boolean }) => void;
 };
 type HostRemoteComponentType = ComponentType<HostRemoteProps>;
 type HostRemoteModule = { default: HostRemoteComponentType };

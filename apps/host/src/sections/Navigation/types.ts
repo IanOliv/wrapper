@@ -14,6 +14,8 @@ type RailItemProps = {
 
 type MoreSheetProps = {
   open: boolean;
+  /** modules past the bottom bar's three slots */
+  overflow: Route[];
   onClose: () => void;
 };
 

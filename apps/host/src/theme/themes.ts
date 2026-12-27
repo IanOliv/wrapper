@@ -3,6 +3,7 @@ import { deepmerge } from '@mui/utils';
 
 import {
   bottomBar,
+  content,
   dark,
   elevation,
   fontFamily,
@@ -27,6 +28,9 @@ const shellLayout: ShellTokens['layout'] = {
   railCollapsed: rail.collapsed,
   railExpanded: rail.expanded,
   bottomBar,
+  contentMax: content.max,
+  contentNarrow: content.narrow,
+  panelSplit: content.panelSplit,
 };
 
 const shellMotion: ShellTokens['motion'] = {
@@ -36,6 +40,8 @@ const shellMotion: ShellTokens['motion'] = {
     drawer: { ...motion.spring.drawer },
     layout: { ...motion.spring.layout },
   },
+  rise: motion.rise,
+  stagger: motion.stagger,
 };
 
 const darkShell: ShellTokens = {
@@ -81,6 +87,8 @@ const lightShell: ShellTokens = {
 // ---------------------------------------------------------------------------
 
 const sharedTheme = {
+  // md = 768: tablets get the rail, same as desktop
+  breakpoints: { values: { xs: 0, sm: 600, md: 768, lg: 1200, xl: 1536 } },
   shape: { borderRadius: radius.default },
   spacing: 8,
   typography: {
@@ -126,7 +134,7 @@ const sharedTheme = {
   mixins: {
     toolbar: {
       minHeight: header.mobile,
-      '@media (min-width:900px)': { minHeight: header.desktop },
+      '@media (min-width:768px)': { minHeight: header.desktop },
     },
   },
   components: {
@@ -183,7 +191,7 @@ function componentsFor(mode: PaletteMode): ThemeOptions['components'] {
         // Belt-and-suspenders alongside the viewport meta tag: some mobile
         // browsers still honour a pinch gesture even with user-scalable=no,
         // which desyncs the fixed header/bottom bar from the visual viewport.
-        'html, body': { touchAction: 'pan-x pan-y' },
+        'html, body': { touchAction: 'manipulation' },
         body: {
           fontFamily: fontFamily.sans,
           WebkitFontSmoothing: 'antialiased',
@@ -248,13 +256,15 @@ function componentsFor(mode: PaletteMode): ThemeOptions['components'] {
       styleOverrides: {
         root: {
           minHeight: header.mobile,
-          '@media (min-width:900px)': { minHeight: header.desktop },
+          '@media (min-width:768px)': { minHeight: header.desktop },
         },
       },
     },
 
     MuiButton: {
-      defaultProps: { disableElevation: true },
+      // The DS primary is an accent outline, so outlined is the default variant:
+      // `color="primary"` is the primary action, `color="inherit"` the secondary.
+      defaultProps: { disableElevation: true, variant: 'outlined' },
       styleOverrides: {
         root: {
           borderRadius: radius.default,
@@ -267,6 +277,7 @@ function componentsFor(mode: PaletteMode): ThemeOptions['components'] {
           borderColor: t.primary,
           color: t.primary,
           '&:hover': { borderColor: t.primary, backgroundColor: shell.tint },
+          '&:active': { borderColor: t.primaryDark, color: t.primaryDark },
         },
         outlinedInherit: {
           borderColor: shell.border.control,
@@ -315,6 +326,13 @@ function componentsFor(mode: PaletteMode): ThemeOptions['components'] {
       styleOverrides: {
         root: { borderRadius: radius.chip, fontSize: '0.75rem', fontWeight: 500, height: 24 },
         outlined: { borderColor: shell.border.control },
+        // anything you tap gets a 32px target and 13px label; static tags stay 24px
+        clickable: {
+          height: 32,
+          fontSize: '0.8125rem',
+          paddingInline: 4,
+          transition: `background-color ${motion.duration.state}ms ${motion.easing.state}, border-color ${motion.duration.state}ms ${motion.easing.state}, color ${motion.duration.state}ms ${motion.easing.state}`,
+        },
       },
     },
 
@@ -444,7 +462,7 @@ function componentsFor(mode: PaletteMode): ThemeOptions['components'] {
     },
 
     MuiLink: {
-      defaultProps: { underline: 'hover' },
+      defaultProps: { underline: 'always' },
       styleOverrides: { root: { color: t.primary, fontWeight: 500 } },
     },
 

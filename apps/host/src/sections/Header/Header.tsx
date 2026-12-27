@@ -1,3 +1,5 @@
+import { matchPath, useLocation } from 'react-router-dom';
+
 import AppBar from '@mui/material/AppBar';
 import Box from '@mui/material/Box';
 import Toolbar from '@mui/material/Toolbar';
@@ -9,9 +11,9 @@ import useMediaQuery from '@mui/material/useMediaQuery';
 import { MagnifyingGlass } from '@phosphor-icons/react';
 
 import Mark from '@/components/Mark';
-import { title } from '@/config';
 import { useActiveRoute } from '@/routes/utils';
 import useCommandPalette from '@/store/palette';
+import useRemoteManifest from '@/store/remotes';
 import { metaKeyLabel } from '@/utils/platform';
 
 import AccountMenu from './AccountMenu';
@@ -26,7 +28,20 @@ function Header() {
   const activeRoute = useActiveRoute();
   const [, paletteActions] = useCommandPalette();
 
-  const moduleName = activeRoute?.title ?? title;
+  const { pathname } = useLocation();
+  const manifest = useRemoteManifest();
+
+  // Never repeat the wordmark as the module name. A federated module the session
+  // can't open has no route (it's gated out), but the header still names it;
+  // anything else unmatched is the 404.
+  const remoteId = matchPath('/modules/:remoteId', pathname)?.params.remoteId;
+  const remoteTitle = remoteId
+    ? manifest.entries.find((entry) => entry.id === remoteId)?.nav.title
+    : undefined;
+  const moduleName =
+    activeRoute?.title ??
+    remoteTitle ??
+    (remoteId && manifest.status === 'loading' ? '' : 'Not found');
 
   return (
     <AppBar position="static" sx={{ flexShrink: 0, pt: 'env(safe-area-inset-top)' }}>

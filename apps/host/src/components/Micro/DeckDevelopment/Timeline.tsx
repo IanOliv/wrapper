@@ -221,6 +221,8 @@ function Timeline({ state, dispatch, onCopy, copied, compact }: TimelineProps) {
           height: Math.abs(drag.y - drag.startY),
         }
       : null;
+  // a phone has ~200px of track: a narrower gutter and every other label
+  const gutter = compact ? 104 : GUTTER;
   const ticks = Array.from({ length: 11 }, (_, index) => (index / 10) * doc.duration);
 
   return (
@@ -240,10 +242,12 @@ function Timeline({ state, dispatch, onCopy, copied, compact }: TimelineProps) {
       {/* Transport */}
       <FlexBox
         sx={(theme) => ({
-          height: 40,
+          // wraps to two rows on a phone instead of spilling onto the ruler
+          minHeight: 40,
+          flexShrink: 0,
           alignItems: 'center',
           gap: 1,
-          padding: '0 12px',
+          padding: '6px 12px',
           flexWrap: 'wrap',
           borderBottom: `1px solid ${theme.shell.border.subtle}`,
         })}
@@ -331,7 +335,7 @@ function Timeline({ state, dispatch, onCopy, copied, compact }: TimelineProps) {
         <Box
           sx={{
             display: 'grid',
-            gridTemplateColumns: `${GUTTER}px 1fr`,
+            gridTemplateColumns: `${gutter}px 1fr`,
             minWidth: 0,
             flexShrink: 0,
           }}
@@ -370,9 +374,16 @@ function Timeline({ state, dispatch, onCopy, copied, compact }: TimelineProps) {
                   })}
                 />
                 <Readout
-                  sx={{ position: 'absolute', top: 5, left: 4, fontSize: 9, pointerEvents: 'none' }}
+                  sx={{
+                    position: 'absolute',
+                    top: 5,
+                    // the last label sits inside the track instead of past its edge
+                    ...(index === ticks.length - 1 ? { right: 4 } : { left: 4 }),
+                    fontSize: 9,
+                    pointerEvents: 'none',
+                  }}
                 >
-                  {t.toFixed(1)}
+                  {compact && index % 2 ? '' : t.toFixed(1)}
                 </Readout>
               </Box>
             ))}
@@ -382,7 +393,7 @@ function Timeline({ state, dispatch, onCopy, copied, compact }: TimelineProps) {
         <Box
           sx={{
             display: 'grid',
-            gridTemplateColumns: `${GUTTER}px 1fr`,
+            gridTemplateColumns: `${gutter}px 1fr`,
             // one row that stretches to the band when the document is small and
             // grows past it when there are more tracks than fit
             gridTemplateRows: 'minmax(min-content, 1fr)',
@@ -413,16 +424,20 @@ function Timeline({ state, dispatch, onCopy, copied, compact }: TimelineProps) {
                 {row.kind === 'layer' ? (
                   <>
                     <Box
-                      component="span"
-                      role="button"
-                      tabIndex={-1}
+                      component="button"
+                      type="button"
                       aria-label={row.layer.collapsed ? 'Expand' : 'Collapse'}
+                      aria-expanded={!row.layer.collapsed}
                       onClick={() => dispatch({ type: 'toggle-collapsed', id: row.layer.id })}
                       sx={{
                         display: 'grid',
                         placeItems: 'center',
                         cursor: 'pointer',
                         flexShrink: 0,
+                        p: 0,
+                        border: 0,
+                        background: 'none',
+                        color: 'inherit',
                       }}
                     >
                       {row.layer.collapsed ? <CaretRight size={11} /> : <CaretDown size={11} />}
@@ -578,6 +593,28 @@ function Timeline({ state, dispatch, onCopy, copied, compact }: TimelineProps) {
                         role="button"
                         tabIndex={0}
                         aria-label={`${row.label} key at ${key.t.toFixed(2)}s`}
+                        aria-pressed={isSelected}
+                        // Enter/Space select; arrows move by a frame (Shift: ten)
+                        onKeyDown={(event) => {
+                          const additive = event.shiftKey || event.metaKey || event.ctrlKey;
+
+                          if (event.key === 'Enter' || event.key === ' ') {
+                            dispatch({ type: 'select-keys', ids: [key.id], additive });
+                          } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+                            const frames =
+                              (event.shiftKey ? 10 : 1) * (event.key === 'ArrowLeft' ? -1 : 1);
+
+                            dispatch({
+                              type: 'move-keys',
+                              ids: isSelected ? selection.keyIds : [key.id],
+                              delta: frames / 60,
+                            });
+                          } else return;
+
+                          // Space would also toggle playback in the workbench's window listener
+                          event.preventDefault();
+                          event.stopPropagation();
+                        }}
                         onPointerDown={(event) => {
                           event.stopPropagation();
 
@@ -646,7 +683,7 @@ function Timeline({ state, dispatch, onCopy, copied, compact }: TimelineProps) {
         <Box
           sx={{
             position: 'absolute',
-            left: GUTTER,
+            left: gutter,
             right: 0,
             top: 0,
             bottom: 0,

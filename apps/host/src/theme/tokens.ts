@@ -35,6 +35,14 @@ const rail = {
 
 const bottomBar = 64;
 
+// Reading width for a page that is a column of content (feed, account, forms).
+// A module that *is* the page (map, board) ignores it.
+const content = {
+  max: 1600,
+  narrow: 960,
+  panelSplit: 720, // container width where two panels fit side by side
+} as const;
+
 const motion = {
   duration: {
     instant: 80,
@@ -55,6 +63,9 @@ const motion = {
     drawer: { type: 'spring', stiffness: 260, damping: 30 },
     layout: { type: 'spring', stiffness: 210, damping: 26 },
   },
+  // entering content rises this far while it fades in; list items stagger by `stagger` s
+  rise: 8,
+  stagger: 0.04,
 } as const;
 
 const fontFamily = {
@@ -81,7 +92,7 @@ const dark = {
   info: '#79B8E0',
   borderSubtle: '#232532',
   borderCard: '#2A2D3D',
-  borderControl: '#3F424D',
+  borderControl: '#6B6F82',
 } as const;
 
 const light = {
@@ -105,7 +116,7 @@ const light = {
   borderSubtle: '#E4E5EE',
   borderCard: '#E6E7F0',
   borderCardStrong: '#D7D9E6',
-  borderControl: '#CFD3E5',
+  borderControl: '#7F8398',
 } as const;
 
 // Elevation — four levels. On dark it is a lighter surface plus a hairline,
@@ -125,4 +136,16 @@ const elevation = {
   },
 } as const;
 
-export { radius, space, header, rail, bottomBar, motion, fontFamily, dark, light, elevation };
+export {
+  radius,
+  space,
+  header,
+  rail,
+  bottomBar,
+  content,
+  motion,
+  fontFamily,
+  dark,
+  light,
+  elevation,
+};

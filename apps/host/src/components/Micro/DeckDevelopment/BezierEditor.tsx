@@ -1,4 +1,4 @@
-import { PointerEvent, useRef } from 'react';
+import { KeyboardEvent, PointerEvent, useRef } from 'react';
 
 import Box from '@mui/material/Box';
 import { useTheme } from '@mui/material/styles';
@@ -52,6 +52,33 @@ function BezierEditor({ value, onChange }: BezierEditorProps) {
 
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
+  };
+
+  /** Arrows nudge a handle by 0.01 (0.1 with Shift): left/right is x, up/down is y. */
+  const nudge = (event: KeyboardEvent, handle: 0 | 1) => {
+    const step = event.shiftKey ? 0.1 : 0.01;
+    const delta: Record<string, [number, number]> = {
+      ArrowLeft: [-step, 0],
+      ArrowRight: [step, 0],
+      ArrowDown: [0, -step],
+      ArrowUp: [0, step],
+    };
+    const move = delta[event.key];
+
+    if (!move) return;
+
+    // the workbench's window shortcuts must not see the keys a handle consumes
+    event.preventDefault();
+    event.stopPropagation();
+
+    const round = (unit: number) => Math.round(unit * 100) / 100;
+    const next: Bezier = [...value];
+
+    // same rules as the drag: x clamped to the unit interval, y free for overshoot
+    next[handle * 2] = round(Math.min(1, Math.max(0, next[handle * 2] + move[0])));
+    next[handle * 2 + 1] = round(next[handle * 2 + 1] + move[1]);
+
+    onChange(next);
   };
 
   // SVG y runs down, curve y runs up
@@ -120,8 +147,14 @@ function BezierEditor({ value, onChange }: BezierEditorProps) {
           role="slider"
           tabIndex={0}
           aria-label={index === 0 ? 'First bezier handle' : 'Second bezier handle'}
-          aria-valuetext={`${at[0]}, ${at[1]}`}
+          // x (time) is the slider's value; y rides along in the text
+          aria-valuemin={0}
+          aria-valuemax={1}
+          aria-valuenow={at[0]}
+          aria-valuetext={`time ${at[0]}, progress ${at[1]}`}
+          aria-orientation="horizontal"
           onPointerDown={(event) => drag(event, index)}
+          onKeyDown={(event) => nudge(event, index)}
           sx={(t) => ({
             position: 'absolute',
             left: `${at[0] * 100}%`,

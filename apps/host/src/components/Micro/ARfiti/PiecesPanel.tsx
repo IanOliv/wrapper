@@ -73,11 +73,12 @@ function PiecesPanel({ state, actions, emphasis, compact }: PiecesPanelProps) {
               onClick={() => actions.setFilter(value)}
               aria-pressed={active}
               sx={{
-                height: 24,
-                px: '10px',
+                // 32px like the shell's clickable chips: a thumb target, not a tag
+                height: 32,
+                px: '12px',
                 borderRadius: '4px',
                 whiteSpace: 'nowrap',
-                fontSize: 12,
+                fontSize: 13,
                 fontWeight: 500,
                 backgroundColor: active ? accent.tint : 'transparent',
                 color: active ? accent.light : text.secondary,

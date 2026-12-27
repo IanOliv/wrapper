@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Link as RouterLink } from 'react-router-dom';
+import { Link as RouterLink, useLocation } from 'react-router-dom';
 
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import CircularProgress from '@mui/material/CircularProgress';
 import Divider from '@mui/material/Divider';
 import Link from '@mui/material/Link';
 import TextField from '@mui/material/TextField';
@@ -16,7 +17,7 @@ import {
   WarningCircle,
 } from '@phosphor-icons/react';
 
-import Mark from '@/components/Mark';
+import AuthLayout from '@/components/User/AuthLayout';
 import routes from '@/routes';
 import { Pages } from '@/routes/types';
 import { signup } from '@/utils/auth/api';
@@ -24,6 +25,8 @@ import { signup } from '@/utils/auth/api';
 // The social buttons still only alert — out of scope here, real auth is now
 // wired only for username/password via the wrapper-api auth worker.
 function Register() {
+  // carries Login's `from` back, so the round trip keeps the destination
+  const { state } = useLocation();
   const [register, setRegister] = useState({ username: '', password: '', email: '' });
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -69,17 +72,23 @@ function Register() {
   ];
 
   return (
-    <Box sx={{ maxWidth: 360, mx: 'auto', py: { xs: 2, md: 6 } }}>
-      <Mark size={32} />
-
-      <Typography sx={{ fontSize: 23, fontWeight: 600, lineHeight: 1.25, mt: 3 }}>
-        Create an account.
-      </Typography>
-
+    <AuthLayout
+      title="Create an account"
+      subtitle="One account for every module."
+      footer={
+        <>
+          Already have an account?{' '}
+          <Link component={RouterLink} to={routes[Pages.Login].path} state={{ from: state?.from }}>
+            Sign in
+          </Link>
+          .
+        </>
+      }
+    >
       <Box
         component="form"
         onSubmit={handleRegister}
-        sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 4 }}
+        sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}
       >
         <TextField
           id="register-username"
@@ -88,7 +97,6 @@ function Register() {
           value={register.username}
           onChange={handleChange}
           autoComplete="username"
-          size="small"
           fullWidth
         />
         <TextField
@@ -99,7 +107,6 @@ function Register() {
           value={register.email}
           onChange={handleChange}
           autoComplete="email"
-          size="small"
           fullWidth
         />
         <TextField
@@ -110,12 +117,14 @@ function Register() {
           value={register.password}
           onChange={handleChange}
           autoComplete="new-password"
-          size="small"
           fullWidth
         />
 
         {error && (
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: 'error.main' }}>
+          <Box
+            role="alert"
+            sx={{ display: 'flex', alignItems: 'center', gap: 1, color: 'error.main' }}
+          >
             <WarningCircle size={16} />
             <Typography variant="body2" sx={{ color: 'inherit' }}>
               {error}
@@ -123,7 +132,10 @@ function Register() {
           </Box>
         )}
         {success && (
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: 'success.main' }}>
+          <Box
+            role="status"
+            sx={{ display: 'flex', alignItems: 'center', gap: 1, color: 'success.main' }}
+          >
             <CheckCircle size={16} />
             <Typography variant="body2" sx={{ color: 'inherit' }}>
               {success}
@@ -131,8 +143,15 @@ function Register() {
           </Box>
         )}
 
-        <Button type="submit" color="primary" disabled={isSubmitting} fullWidth sx={{ mt: 1 }}>
-          {isSubmitting ? 'Creating account…' : 'Sign up'}
+        <Button
+          type="submit"
+          color="primary"
+          disabled={isSubmitting}
+          fullWidth
+          startIcon={isSubmitting ? <CircularProgress size={14} color="inherit" /> : undefined}
+          sx={{ mt: 1, minHeight: 40 }}
+        >
+          {isSubmitting ? 'Creating account…' : 'Create account'}
         </Button>
       </Box>
 
@@ -142,28 +161,23 @@ function Register() {
         </Typography>
       </Divider>
 
-      <Box sx={{ display: 'flex', gap: 1 }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 1 }}>
         {providers.map(({ name, icon: Icon }) => (
           <Button
             key={name}
             color="inherit"
+            aria-label={`Sign up with ${name}`}
             startIcon={<Icon size={16} />}
             onClick={() => handleProviderSignUp(name)}
-            sx={{ flex: 1 }}
+            sx={{ minWidth: 0, '& .MuiButton-startIcon': { mr: { xs: 0, sm: 1 } } }}
           >
-            {name}
+            <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
+              {name}
+            </Box>
           </Button>
         ))}
       </Box>
-
-      <Typography variant="body2" sx={{ color: 'text.secondary', mt: 3 }}>
-        Already have an account?{' '}
-        <Link component={RouterLink} to={routes[Pages.Login].path}>
-          Sign in
-        </Link>
-        .
-      </Typography>
-    </Box>
+    </AuthLayout>
   );
 }
 
