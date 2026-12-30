@@ -15,6 +15,50 @@
         "aliases": ["messages", "talk", "dm"],
         "requiredPermission": "ai:chat"
       }
+    },
+    {
+      "id": "feature-flag",
+      "name": "feature_flag_remote",
+      "type": "module",
+      "entry": "https://ingredient-feature-flag.0xhackerspace.workers.dev/remoteEntry.js",
+      "module": "FeatureFlag",
+      "nav": {
+        "title": "Feature flags",
+        "icon": "ToggleRight",
+        "group": "labs",
+        "description": "Feature flags",
+        "aliases": ["flags", "features", "toggles"]
+      }
+    },
+    {
+      "id": "arfiti",
+      "name": "arfiti_remote",
+      "type": "module",
+      "entry": "https://ingredient-arfiti.0xhackerspace.workers.dev/remoteEntry.js",
+      "module": "Arfiti",
+      "nav": {
+        "title": "ARfiti",
+        "icon": "Camera",
+        "group": "labs",
+        "description": "ARfiti",
+        "aliases": ["ar", "arfiti"],
+        "fullBleed": true
+      }
+    },
+    {
+      "id": "generative-ui",
+      "name": "generative_ui_remote",
+      "type": "module",
+      "entry": "https://ingredient-generative-ui.0xhackerspace.workers.dev/remoteEntry.js",
+      "module": "GenerativeUi",
+      "nav": {
+        "title": "Generative UI",
+        "icon": "ChatTeardropDots",
+        "group": "labs",
+        "description": "Generative UI",
+        "aliases": ["generative-ui", "genui", "ui"],
+        "requiredPermission": "ai:generate"
+      }
     }
   ]
 }
