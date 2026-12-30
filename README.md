@@ -69,9 +69,12 @@ O microapp BeerPong existe em `apps/host/src/components/Micro/BeerPong`, mas nã
 
 ## Remotes federados
 
-O manifest de exemplo está em `remotes-manifest/remotes.manifest.json` (cópia servida em `apps/host/public/remotes.manifest.json`). Hoje declara um remote:
+O manifest de exemplo está em `remotes-manifest/remotes.manifest.json` (cópia servida em `apps/host/public/remotes.manifest.json`). Hoje declara quatro remotes:
 
 - `chat`: repo `0xHackerSpace/ingredient-chat`, entry `https://ingredient-chat.0xhackerspace.workers.dev/remoteEntry.js`, visível só com a permissão `ai:chat`.
+- `feature-flag`: repo `0xHackerSpace/ingredient-feature-flag`, entry `https://ingredient-feature-flag.0xhackerspace.workers.dev/remoteEntry.js`, sem permissão exigida.
+- `arfiti`: repo `0xHackerSpace/ingredient-arfiti`, entry `https://ingredient-arfiti.0xhackerspace.workers.dev/remoteEntry.js`, sem permissão exigida.
+- `generative-ui`: repo `0xHackerSpace/ingredient-generative-ui`, entry `https://ingredient-generative-ui.0xhackerspace.workers.dev/remoteEntry.js`, visível só com a permissão `ai:generate`.
 
 `react` e `react-dom` são singletons compartilhados; MUI, Emotion e Recoil não. Tema e perfil cruzam a fronteira como props (`HostRemoteProps`, em `apps/host/src/remotes/types.ts`).
 
