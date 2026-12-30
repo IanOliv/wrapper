@@ -43,6 +43,8 @@ function isRouteActive(route: Route, pathname: string): boolean {
  * Routes published by a federated remote's manifest — see src/remotes/. An
  * entry naming a `nav.requiredPermission` the session doesn't have is left
  * out entirely, not just hidden from nav — signed-out counts as lacking it.
+ * wrapper-api's per-user manifest already filters by permission; this stays as
+ * defense and for the static fallback manifest, which lists every remote.
  */
 function useDynamicRoutes(): Route[] {
   const { entries } = useRemoteManifest();

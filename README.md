@@ -38,13 +38,13 @@ Crie `apps/host/.env.local`:
 ```bash
 VITE_AUTH_API_URL=https://dev-auth.0xhackerspace.workers.dev
 VITE_WRAPPER_API_URL=https://dev-api.0xhackerspace.workers.dev
-# opcional; padrão: /remotes.manifest.json
-VITE_REMOTES_MANIFEST_URL=
+# opcional; padrão: /remotes.manifest.json (cópia estática local)
+VITE_REMOTES_MANIFEST_URL=https://dev-api.0xhackerspace.workers.dev/remotes/manifest
 ```
 
 - `VITE_AUTH_API_URL`: worker de auth (`/login`, `/signup`, `/refresh`).
 - `VITE_WRAPPER_API_URL`: worker principal (ex.: `/profile`).
-- `VITE_REMOTES_MANIFEST_URL`: URL do manifest de remotes.
+- `VITE_REMOTES_MANIFEST_URL`: URL do manifest de remotes. No deploy, `<VITE_WRAPPER_API_URL>/remotes/manifest`: a wrapper-api devolve só os remotes que o usuário pode ver. O host manda `Authorization: Bearer <token>` quando há sessão (só se a URL começar com `VITE_WRAPPER_API_URL`), recarrega a lista no login, no logout e na troca de usuário e, em 401, volta para a lista pública. Sem a variável, usa o estático `apps/host/public/remotes.manifest.json`.
 
 ## Back-end
 
